@@ -17,24 +17,26 @@ To watch: open `dist/always-on-film.mp4` on GitHub ("View raw" downloads it), or
 
 ## Storyboard
 
-| Time | Scene | What the viewer sees |
-|---|---|---|
-| 0:00 | 01 L'alerte | 03:07, checkout p99 8.2 s, errors +340 %, 2,400 payments blocked |
-| 0:10 | 02 Le chaos | 5 untriaged incidents, 5 deploys, 3 runbooks: who connects the dots? |
-| 0:22 | 03 Reveal | Always-On Ops Agent |
-| 0:30 | 03 L'enquête | Agent terminal correlates deploys; the card flips to **P0**; rollback → v4.8.1 |
-| 0:55 | 04 Le tri | Queue sorts itself: P0, P1 (same root cause), P2, P2, not an incident; red herring struck out |
-| 1:08 | 05 Les contrats | Contract × rule matrix fills in; Sirius goes red; counter reaches 10 GitHub alerts |
-| 1:25 | 06 La preuve | Real screenshots of this GitHub repo (issues, finding, triage report) |
-| 1:40 | 07 La confiance | Sourced conclusions · it recommends, you decide · it runs by itself |
-| 1:52 | End | "Laissez l'agent veiller. Votre équipe peut dormir." |
+The cast: an on-call engineer who is asleep, and **Hulotte**, the owl who watches prod (the agent's mascot: an owl is a night watcher).
 
-Every figure in the film comes from the repo data (`issues/`, `deploys/`, `reports/`). The 03:07 clock is a dramatisation.
+| Time | Scene | What the viewer sees | Gag |
+|---|---|---|---|
+| 0:00 | 01 L'alerte | Bedroom at night, phone buzzing, alarm clock 03:07; checkout p99 8.2 s, errors +340 %, 2,400 payments blocked | "… et l'astreinte ronfle." (snoring) |
+| 0:10 | 02 Le chaos | 5 untriaged tickets fall onto a conspiracy wall, red yarn to 5 deploys and 3 runbooks | "(spoiler : personne, il est 3 h)" (ticking clock) |
+| 0:22 | 03 Reveal | Hulotte swoops in: Always-On Ops Agent | "← Hulotte, de garde depuis toujours" (hoo-hoo) |
+| 0:30 | 03 L'enquête | Detective Hulotte reads the terminal with a magnifier; deploys correlated; a **COUPABLE** stamp slams the P0 | "Coupable : payment-service v4.8.2. Alibi : aucun." (walking bass, stamp thud) |
+| 0:55 | 04 Le tri | Queue bounces into P0/P1/P2/P2; the red herring swims away as an actual red fish; the feature request is kicked into the BACKLOG | "un vrai « red herring »", "hop." (boings, bubbles) |
+| 1:08 | 05 Les contrats | Matrix fills in, judge Hulotte bangs the gavel, Sirius gets a red card, counter reaches 10 | (gavel ×2, referee whistle) |
+| 1:25 | 06 La preuve | Real screenshots of this GitHub repo | "Oui, c'est le hibou qui a tout écrit. →" |
+| 1:40 | 07 La confiance | Sourced · it recommends, you decide · it runs by itself | "Le hibou cite ses sources / ne touche pas à la prod / ne dort jamais." |
+| 1:52 | End | Same bedroom: the engineer sleeps peacefully, Hulotte watches from the headboard | "Laissez l'agent veiller. Votre équipe peut dormir." (calm snore, sleepy hoot) |
+
+Every figure in the film comes from the repo data (`issues/`, `deploys/`, `reports/`). The 03:07 clock and the bedroom are dramatisation. Humour stays in the film: the agent's own outputs remain dry (see `CLAUDE.md`, "Humour has one seat").
 
 ## How it is built
 - `src.html`: the film. Everything on screen is a pure function of time (`renderAt(t)`), so it renders identically in the browser and frame by frame.
 - `vo.tsv`: voice-over script, one line per scene (`id`, slot seconds, text). Each line must stay ~1 s shorter than its slot.
-- `mix.py`: synthesises the soundtrack (heartbeat, reveal whoosh, P0 ping, matrix ticks, end chord) and mixes the voice-over; writes `vo.json` for subtitles.
+- `mix.py`: synthesises the whole soundtrack and every sound effect (phone buzz, snores, ticking clock, owl hoots, detective bass, stamp, boings, bubbles, gavel, whistle, end chord) with the standard library, then mixes the voice-over; writes `vo.json` for subtitles.
 - `build.py`: inlines screenshots, subtitles and audio into `always-on-film.html`.
 - `frames.mjs` + `cdp.mjs`: headless Chrome renders 3,000 frames. `stills.mjs <t…>` renders single frames for review.
 - `encode.swift`: AVFoundation encodes the frames and audio into the MP4.

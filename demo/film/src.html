@@ -1,9 +1,9 @@
 <title>Always-On Ops Agent Film</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Caveat:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap">
 <style>
-/* Layout: a fixed 1920×1080 night-shift "war room" stage, scaled to fit; one scene layer per beat of the story. */
+/* Layout: a fixed 1920×1080 night-shift stage, scaled to fit. Cast: a sleeping on-call engineer and Hulotte, the owl who watches prod. */
 :root {
   --night: #06080c;     /* stage background */
   --panel: #0d1219;     /* raised surfaces */
@@ -11,21 +11,26 @@
   --ink: #e8edf3;       /* primary text */
   --dim: #7d8a9a;       /* secondary text */
   --agent: #8fd3ff;     /* the agent's voice: cyan */
+  --chalk: #ffd166;     /* handwritten gags */
   --p0: #ff453a; --p1: #ff9f0a; --p2: #ffd60a; --ok: #32d74b; --legal: #bf8cff;
   --display: "Bricolage Grotesque", "Avenir Next", "Helvetica Neue", sans-serif;
   --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
   --mono: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  --hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
   color-scheme: dark;
 }
+*, *::before, *::after { box-sizing: border-box; }
 html, body { height: 100%; }
 body { background: var(--night); color: var(--ink); font-family: var(--body); overflow: hidden;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0; }
 body.capture { padding: 0; }
 #viewport { position: fixed; inset: 0; display: grid; place-items: center; }
 #stage { position: relative; width: 1920px; height: 1080px; transform-origin: center; background: var(--night); overflow: hidden; flex: none; }
+#cam { position: absolute; inset: 0; }
 .layer { position: absolute; inset: 0; opacity: 0; }
 .mono { font-family: var(--mono); }
-.disp { font-family: var(--display); }
+.gag { position: absolute; font: 700 50px/1.05 var(--hand); color: var(--chalk); }
+.owl { position: absolute; overflow: visible; }
 .chapter { position: absolute; left: 72px; top: 56px; font: 600 20px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
 .chapter b { color: var(--agent); font-weight: 700; }
 #subs { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); max-width: 1400px; text-align: center;
@@ -33,75 +38,80 @@ body.capture { padding: 0; }
 #subs:empty { display: none; }
 #bar { position: absolute; left: 0; bottom: 0; height: 6px; background: var(--agent); opacity: .55; }
 
-/* S1 alert */
-#s1 .clock { position: absolute; left: 0; right: 0; top: 230px; text-align: center; font: 800 300px/1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-#s1 .glow { position: absolute; inset: 0; background: radial-gradient(60% 55% at 50% 45%, #ff453a55, transparent 70%); }
-#s1 .stats { position: absolute; left: 0; right: 0; top: 600px; display: flex; justify-content: center; gap: 56px; font: 600 34px/1 var(--mono); }
+/* S1 / S9 bedroom */
+.room { position: absolute; left: 40px; top: 190px; width: 940px; height: 731px; }
+#s1 .clock { position: absolute; left: 1060px; top: 200px; font: 700 210px/1 var(--mono); color: var(--p0); letter-spacing: -.04em; font-variant-numeric: tabular-nums; text-shadow: 0 0 40px #ff453a66; }
+#s1 .stats { position: absolute; left: 1066px; top: 450px; display: grid; gap: 14px; font: 600 32px/1 var(--mono); color: var(--dim); }
 #s1 .stats span { color: var(--p0); }
-#s1 .big { position: absolute; left: 0; right: 0; top: 700px; text-align: center; font: 800 76px/1.1 var(--display); }
+#s1 .big { position: absolute; left: 1060px; top: 640px; font: 800 72px/1.05 var(--display); width: 800px; }
+#s9 .t1 { position: absolute; left: 1060px; top: 270px; width: 840px; font: 800 84px/1.05 var(--display); text-wrap: balance; }
+#s9 .t1 i { font-style: normal; color: var(--agent); }
+#s9 .t2 { position: absolute; left: 1064px; top: 730px; font: 600 26px/1.5 var(--mono); color: var(--dim); letter-spacing: .06em; }
 
-/* S2 chaos */
-#s2 .col { position: absolute; top: 150px; width: 820px; display: flex; flex-direction: column; gap: 16px; }
-#s2 .card { background: var(--panel); border: 1px solid var(--line); border-left: 6px solid var(--dim); border-radius: 10px; padding: 20px 26px; font: 600 28px/1.25 var(--body); }
-#s2 .card small { display: block; font: 400 20px/1.4 var(--mono); color: var(--dim); margin-bottom: 6px; }
+/* S2 conspiracy wall */
+#s2 .card { position: absolute; width: 660px; background: var(--panel); border: 1px solid var(--line); border-left: 6px solid var(--dim); border-radius: 10px; padding: 18px 24px; font: 600 27px/1.25 var(--body); }
+#s2 .card small { display: block; font: 400 19px/1.4 var(--mono); color: var(--dim); margin-bottom: 6px; }
+#s2 .card::before { content: ""; position: absolute; left: 50%; top: -9px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--p0); box-shadow: 0 2px 0 #0008; }
+#s2 .deps { position: absolute; left: 1040px; top: 150px; display: flex; flex-direction: column; gap: 6px; }
 #s2 .dep { font: 400 24px/1.5 var(--mono); color: var(--dim); white-space: pre; }
 #s2 .dep b { color: var(--ink); font-weight: 700; }
-#s2 .q { position: absolute; left: 1000px; top: 690px; font: 800 84px/1 var(--display); color: var(--p0); }
+#s2 .q { position: absolute; left: 1040px; top: 640px; font: 800 84px/1 var(--display); color: var(--p0); }
+#s2 svg.yarn { position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; }
 
 /* S3 reveal */
-#s3 .title { position: absolute; left: 0; right: 0; top: 380px; text-align: center; font: 800 150px/1 var(--display); letter-spacing: -.02em; }
+#s3 .title { position: absolute; left: 0; right: 0; top: 520px; text-align: center; font: 800 140px/1 var(--display); letter-spacing: -.02em; }
 #s3 .title i { font-style: normal; color: var(--agent); }
-#s3 .sub { position: absolute; left: 0; right: 0; top: 580px; text-align: center; font: 400 42px/1 var(--body); color: var(--dim); }
-#s3 .ring { position: absolute; left: 50%; top: 455px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--agent); transform: translate(-50%, -50%); }
+#s3 .sub { position: absolute; left: 0; right: 0; top: 690px; text-align: center; font: 400 42px/1 var(--body); color: var(--dim); }
 
 /* S4 investigation */
 #s4 .term { position: absolute; left: 72px; top: 130px; width: 980px; height: 800px; background: #080b10; border: 1px solid var(--line); border-radius: 14px; padding: 34px 36px; font: 400 25px/1.65 var(--mono); color: var(--dim); white-space: pre-wrap; }
 #s4 .term .hl { color: var(--agent); } #s4 .term .ok { color: var(--ok); } #s4 .term .k { color: var(--ink); }
 #s4 .verdict { position: absolute; left: 1110px; top: 130px; width: 740px; height: 800px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 40px 44px; display: flex; flex-direction: column; gap: 26px; }
-#s4 .sev { width: 210px; height: 150px; border-radius: 14px; display: grid; place-items: center; font: 800 110px/1 var(--display); color: var(--night); background: var(--line); }
-#s4 .vt { font: 800 40px/1.15 var(--display); }
+#s4 .sev { flex: none; width: 190px; height: 140px; border-radius: 14px; display: grid; place-items: center; font: 800 104px/1 var(--display); color: var(--night); background: var(--line); }
+#s4 .vt { font: 800 38px/1.15 var(--display); }
 #s4 .row { display: grid; grid-template-columns: 170px 1fr; gap: 16px; font: 400 26px/1.35 var(--body); }
 #s4 .row b { font: 600 20px/1.9 var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: .12em; }
 #s4 .cmd { font: 700 28px/1 var(--mono); color: var(--night); background: var(--ok); border-radius: 10px; padding: 18px 22px; align-self: flex-start; }
-#s4 .tl { position: absolute; left: 72px; top: 960px; width: 1778px; height: 4px; background: var(--line); }
+#s4 .stamp { position: absolute; left: 1515px; top: 585px; padding: 8px 20px; border: 8px solid var(--p0); border-radius: 12px; color: var(--p0); font: 800 54px/1 var(--display); letter-spacing: .04em; background: #ff453a14; }
+#s4 .mag { position: absolute; width: 130px; height: 130px; }
 
 /* S5 queue */
-#s5 .q { position: absolute; left: 160px; width: 1100px; height: 112px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; display: grid; grid-template-columns: 150px 1fr; align-items: center; }
+#s5 .q { position: absolute; left: 160px; width: 1100px; height: 112px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; display: grid; grid-template-columns: 150px 1fr; align-items: center; transform-origin: center; }
 #s5 .q .s { height: 100%; display: grid; place-items: center; font: 800 52px/1 var(--display); color: var(--night); border-radius: 12px 0 0 12px; }
 #s5 .q .t { padding: 0 30px; font: 600 30px/1.2 var(--body); }
 #s5 .q .t small { display: block; font: 400 21px/1.4 var(--mono); color: var(--dim); }
-#s5 .side { position: absolute; left: 1340px; width: 500px; font: 400 26px/1.4 var(--body); color: var(--dim); }
+#s5 .side { position: absolute; left: 1340px; width: 520px; font: 400 26px/1.4 var(--body); color: var(--dim); }
 #s5 .side b { display: block; font: 600 20px/1.6 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
 #s5 .strike { position: relative; color: var(--ink); }
 #s5 .strike::after { content: ""; position: absolute; left: 0; top: 52%; height: 4px; width: var(--w, 0%); background: var(--p0); }
+#s5 .bin { position: absolute; left: 1340px; top: 700px; width: 300px; height: 110px; border: 3px dashed var(--dim); border-radius: 14px; display: grid; place-items: center; font: 700 28px/1 var(--mono); color: var(--dim); letter-spacing: .14em; }
+#s5 .fish { position: absolute; width: 150px; height: 80px; }
 
 /* S6 compliance */
 #s6 table { position: absolute; left: 72px; top: 150px; border-collapse: separate; border-spacing: 10px; font: 600 26px/1 var(--body); }
 #s6 th { font: 600 22px/1.2 var(--mono); color: var(--dim); text-align: left; padding: 0 12px 6px; letter-spacing: .08em; text-transform: uppercase; }
 #s6 td.r { width: 420px; padding-right: 10px; color: var(--ink); }
 #s6 td.c { width: 250px; height: 82px; border-radius: 10px; text-align: center; font: 800 26px/1 var(--mono); color: var(--night); background: var(--line); }
-#s6 .count { position: absolute; left: 1350px; top: 190px; width: 520px; }
-#s6 .count .n { font: 800 260px/1 var(--display); color: var(--p0); font-variant-numeric: tabular-nums; }
-#s6 .count .l { font: 600 40px/1.15 var(--display); }
-#s6 .count .m { margin-top: 26px; font: 400 26px/1.4 var(--body); color: var(--dim); }
+#s6 .count { position: absolute; left: 1350px; top: 150px; width: 520px; }
+#s6 .count .n { font: 800 230px/1 var(--display); color: var(--p0); font-variant-numeric: tabular-nums; }
+#s6 .count .l { font: 600 38px/1.15 var(--display); }
+#s6 .count .m { margin-top: 20px; font: 400 25px/1.4 var(--body); color: var(--dim); }
+#s6 .redcard { position: absolute; left: 1262px; top: 128px; width: 96px; height: 132px; border-radius: 10px; background: var(--p0); box-shadow: 0 16px 30px #000a; display: grid; place-items: end center; padding-bottom: 10px; font: 800 15px/1.1 var(--mono); color: var(--night); text-align: center; }
+#s6 .gavel { position: absolute; left: 1450px; top: 760px; width: 170px; height: 130px; transform-origin: 85% 70%; }
 
 /* S7 proof */
 #s7 .shot { position: absolute; width: 1060px; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 40px 80px #000a; overflow: hidden; }
 #s7 .shot img { display: block; width: 100%; max-width: 100%; }
-#s7 .cap { position: absolute; left: 72px; top: 150px; width: 520px; }
+#s7 .cap { position: absolute; left: 72px; top: 150px; width: 540px; }
 #s7 .cap .h { font: 800 76px/1.02 var(--display); }
 #s7 .cap .u { margin-top: 30px; font: 600 24px/1.4 var(--mono); color: var(--agent); }
 
 /* S8 trust */
 #s8 .p { position: absolute; left: 160px; width: 1600px; display: grid; grid-template-columns: 120px 1fr; align-items: baseline; }
 #s8 .p .i { font: 700 30px/1 var(--mono); color: var(--agent); }
-#s8 .p .h { font: 800 76px/1.05 var(--display); }
+#s8 .p .h { font: 800 72px/1.05 var(--display); }
 #s8 .p .d { grid-column: 2; margin-top: 10px; font: 400 28px/1.4 var(--body); color: var(--dim); }
-
-/* S9 end */
-#s9 .t1 { position: absolute; left: 0; right: 0; top: 340px; text-align: center; font: 800 120px/1.05 var(--display); text-wrap: balance; }
-#s9 .t1 i { font-style: normal; color: var(--agent); }
-#s9 .t2 { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font: 600 30px/1.5 var(--mono); color: var(--dim); letter-spacing: .06em; }
+#s8 .p .d em { font: 700 40px/1 var(--hand); font-style: normal; color: var(--chalk); margin-left: 18px; }
 
 /* controls (hidden in capture) */
 #ctl { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; gap: 10px; align-items: center;
@@ -118,31 +128,37 @@ body.capture #start, body.started #start { display: none; }
 @media (prefers-reduced-motion: reduce) { #ctl { transition: none; } }
 </style>
 
-<div id="viewport"><div id="stage">
+<div id="viewport"><div id="stage"><div id="cam">
   <div class="layer" id="s1">
-    <div class="glow"></div>
     <div class="chapter"><b>01</b> · l'alerte</div>
-    <div class="clock" id="s1clock">03:07</div>
+    <div id="room1"></div>
+    <div class="clock">03:07</div>
     <div class="stats"><div>/checkout p99 <span>8,2 s</span></div><div>erreurs <span>+340 %</span></div><div>régions <span>us-east-1 · eu-west-2</span></div></div>
     <div class="big" id="s1big">2 400 paiements bloqués.</div>
+    <div class="gag" id="s1gag" style="left:1064px; top:800px">… et l'astreinte ronfle.</div>
   </div>
 
   <div class="layer" id="s2">
     <div class="chapter"><b>02</b> · le chaos</div>
-    <div class="col" style="left:72px" id="s2cards"></div>
-    <div class="col" style="left:1000px; gap:6px" id="s2deps"></div>
+    <svg class="yarn" id="s2yarn" viewBox="0 0 1920 1080"></svg>
+    <div id="s2cards"></div>
+    <div class="deps" id="s2deps"></div>
     <div class="q" id="s2q">Qui fait le lien&nbsp;?</div>
+    <div class="gag" id="s2gag" style="left:1046px; top:760px">(spoiler : personne, il est 3 h)</div>
   </div>
 
   <div class="layer" id="s3">
-    <div class="ring" id="s3ring"></div>
+    <div id="owl3"></div>
     <div class="title" id="s3title">Always-On <i>Ops Agent</i></div>
     <div class="sub" id="s3sub">Un agent Claude qui veille, jour et nuit.</div>
+    <div class="gag" id="s3gag" style="left:1240px; top:250px; transform: rotate(-4deg)">← Hulotte, de garde<br>&nbsp;&nbsp;&nbsp;depuis toujours</div>
   </div>
 
   <div class="layer" id="s4">
     <div class="chapter"><b>03</b> · l'enquête</div>
     <div class="term" id="s4term"></div>
+    <div id="owl4"></div>
+    <svg class="mag" id="s4mag" viewBox="0 0 130 130"><circle cx="50" cy="50" r="34" fill="#8fd3ff1f" stroke="#c9d6e3" stroke-width="9"/><line x1="75" y1="75" x2="120" y2="120" stroke="#8a5a3c" stroke-width="14" stroke-linecap="round"/></svg>
     <div class="verdict">
       <div style="display:flex; gap:30px; align-items:center">
         <div class="sev" id="s4sev">?</div>
@@ -154,25 +170,35 @@ body.capture #start, body.started #start { display: none; }
       <div class="cmd" id="s4cmd">rollback → v4.8.1</div>
       <div class="row" id="s4r4"><b>Ne pas</b><span>Exécuter soi-même : l'agent recommande, l'astreinte valide.</span></div>
     </div>
+    <div class="stamp" id="s4stamp">COUPABLE</div>
+    <div class="gag" id="s4gag" style="left:120px; top:730px; transform: rotate(-2deg)">Coupable : payment-service v4.8.2.<br>Alibi : aucun.</div>
   </div>
 
   <div class="layer" id="s5">
     <div class="chapter"><b>04</b> · le tri</div>
     <div id="s5q"></div>
-    <div class="side" id="s5a" style="top:180px"><b style="color:var(--p1)">Même cause</b>PROD-4487 (Acme) : le flag <span class="mono">guest-checkout</span> activé 13 min avant expose le même bug.</div>
-    <div class="side" id="s5b" style="top:420px"><b style="color:var(--p0)">Fausse piste écartée</b><span class="strike" id="s5strike">frontend v12.4.1</span><br>simple texte de la page tarifs</div>
-    <div class="side" id="s5c" style="top:640px"><b style="color:var(--dim)">Pas un incident</b>PROD-4506 est une demande de fonctionnalité : envoyée au backlog.</div>
+    <div class="side" id="s5a" style="top:150px"><b style="color:var(--p1)">Même cause</b>PROD-4487 (Acme) : le flag <span class="mono">guest-checkout</span> activé 13 min avant expose le même bug.</div>
+    <div class="side" id="s5b" style="top:360px"><b style="color:var(--p0)">Fausse piste écartée</b><span class="strike" id="s5strike">frontend v12.4.1</span><br>simple texte de la page tarifs</div>
+    <svg class="fish" id="s5fish" viewBox="0 0 150 80"><path d="M10 40 Q60 0 110 40 Q60 80 10 40 Z" fill="#ff453a"/><path d="M106 40 L145 15 L138 40 L145 65 Z" fill="#ff453a"/><circle cx="36" cy="34" r="6" fill="#06080c"/><path d="M60 28 Q70 40 60 52" stroke="#06080c" stroke-width="4" fill="none"/></svg>
+    <div class="gag" id="s5gag" style="left:1350px; top:560px; font-size:40px">un vrai « red herring »</div>
+    <div class="bin" id="s5bin">BACKLOG</div>
+    <div class="gag" id="s5gag2" style="left:1660px; top:720px; font-size:40px">hop.</div>
   </div>
 
   <div class="layer" id="s6">
     <div class="chapter"><b>05</b> · les contrats</div>
     <table id="s6t"></table>
+    <div class="redcard" id="s6card">CARTON<br>ROUGE</div>
     <div class="count"><div class="n" id="s6n">0</div><div class="l">alertes GitHub ouvertes automatiquement</div><div class="m" id="s6m">Sirius Storage : 6 violations sur 7 règles. Chaque alerte cite la clause du contrat et la règle enfreinte.</div></div>
+    <div id="owl6"></div>
+    <svg class="gavel" id="s6gavel" viewBox="0 0 170 130"><rect x="10" y="20" width="90" height="44" rx="10" fill="#8a5a3c"/><rect x="0" y="26" width="14" height="32" rx="4" fill="#6b4630"/><rect x="96" y="26" width="14" height="32" rx="4" fill="#6b4630"/><rect x="50" y="60" width="12" height="68" rx="6" fill="#6b4630" transform="rotate(-40 56 64)"/></svg>
   </div>
 
   <div class="layer" id="s7">
     <div class="chapter"><b>06</b> · la preuve</div>
     <div class="cap"><div class="h" id="s7h">Pas une maquette.</div><div class="u" id="s7u">github.com/Ronan-pdr/<br>always-on-agent</div></div>
+    <div class="gag" id="s7gag" style="left:76px; top:470px; width:520px; transform: rotate(-3deg)">Oui, c'est le hibou<br>qui a tout écrit. →</div>
+    <div id="owl7"></div>
     <div class="shot" id="s7a"><img alt="Issues GitHub ouvertes par l'agent" src="{{SHOT_findings}}"></div>
     <div class="shot" id="s7b"><img alt="Détail d'une alerte de conformité" src="{{SHOT_issue7}}"></div>
     <div class="shot" id="s7c"><img alt="Rapport de triage écrit par l'agent" src="{{SHOT_report}}"></div>
@@ -180,16 +206,18 @@ body.capture #start, body.started #start { display: none; }
 
   <div class="layer" id="s8">
     <div class="chapter"><b>07</b> · la confiance</div>
-    <div class="p" id="s8a" style="top:220px"><div class="i">01</div><div class="h">Chaque conclusion est sourcée.</div><div class="d">Horodatage, fichier, clause : la preuve est citée dans le ticket.</div></div>
-    <div class="p" id="s8b" style="top:470px"><div class="i">02</div><div class="h">Il recommande. Vous décidez.</div><div class="d">Aucun rollback, aucune modification en production sans un humain.</div></div>
-    <div class="p" id="s8c" style="top:720px"><div class="i">03</div><div class="h">Il tourne seul.</div><div class="d">Routines Claude Code : triage toutes les heures, audit chaque lundi.</div></div>
+    <div class="p" id="s8a" style="top:200px"><div class="i">01</div><div class="h">Chaque conclusion est sourcée.</div><div class="d">Horodatage, fichier, clause : la preuve est dans le ticket.<em>Le hibou cite ses sources.</em></div></div>
+    <div class="p" id="s8b" style="top:450px"><div class="i">02</div><div class="h">Il recommande. Vous décidez.</div><div class="d">Aucun rollback en production sans un humain.<em>Le hibou ne touche pas à la prod.</em></div></div>
+    <div class="p" id="s8c" style="top:700px"><div class="i">03</div><div class="h">Il tourne seul.</div><div class="d">Triage toutes les heures, audit chaque lundi.<em>Le hibou ne dort jamais.</em></div></div>
   </div>
 
   <div class="layer" id="s9">
+    <div id="room9"></div>
+    <div id="owl9"></div>
     <div class="t1" id="s9t">Laissez l'agent veiller.<br><i>Votre équipe peut dormir.</i></div>
     <div class="t2" id="s9s">ALWAYS-ON OPS AGENT · CLAUDE CODE ROUTINES</div>
   </div>
-
+</div>
   <div id="subs"></div>
   <div id="bar"></div>
 </div></div>
@@ -207,33 +235,115 @@ body.capture #start, body.started #start { display: none; }
 <script>
 (() => {
 const DUR = 120;
-const SC = [ // id, start, end, voice-over (start offset, text, duration from the real audio)
-  ['s1', 0, 10], ['s2', 10, 22], ['s3', 22, 30], ['s4', 30, 55], ['s5', 55, 68],
+const SC = [['s1', 0, 10], ['s2', 10, 22], ['s3', 22, 30], ['s4', 30, 55], ['s5', 55, 68],
   ['s6', 68, 85], ['s7', 85, 100], ['s8', 100, 112], ['s9', 112, 120]];
-const VO = {{VO}}; // {s1:{at, d, text}, ...}
+const VO = {{VO}};
+const SHAKES = [[36.95, .35, 14], [73.7, .3, 10], [74.0, .25, 8]]; // stamp, gavel ×2
 const $ = id => document.getElementById(id);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ease = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
 const out = x => 1 - Math.pow(1 - clamp(x), 3);
+const back = x => { x = clamp(x); const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const bounce = x => { x = clamp(x); const n = 7.5625, d = 2.75;
+  if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + .75;
+  if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + .9375; return n * (x -= 2.625 / d) * x + .984375; };
 const seg = (t, a, b) => (t - a) / (b - a);
 const show = (el, p, dy = 30) => { el.style.opacity = clamp(p); el.style.transform = `translateY(${(1 - out(p)) * dy}px)`; };
 const css = getComputedStyle(document.documentElement);
 const C = n => css.getPropertyValue('--' + n).trim();
+const place = (el, x, y, w, extra = '') => { el.style.left = x + 'px'; el.style.top = y + 'px'; if (w) el.style.width = w + 'px'; el.style.transform = extra; };
 
-// ---------- static content built once ----------
+// ---------- cast ----------
+function owlSVG(id, prop = '') {
+  const hat = {
+    detective: '<g><ellipse cx="100" cy="50" rx="74" ry="13" fill="#2f4a35"/><path d="M42 50 Q100 -12 158 50 Z" fill="#46704f"/><path d="M58 40 Q100 8 142 40" stroke="#2f4a35" stroke-width="4" fill="none"/></g>',
+    judge: '<g fill="#eef1f5">' + [[50,48],[70,32],[100,26],[130,32],[150,48],[36,72],[164,72],[32,98],[168,98]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="17"/>`).join('') + '</g>',
+    '': '' }[prop];
+  return `<svg class="owl" id="${id}" viewBox="0 0 200 236">
+  <defs><clipPath id="${id}cl"><circle cx="68" cy="98" r="27"/></clipPath><clipPath id="${id}cr"><circle cx="132" cy="98" r="27"/></clipPath></defs>
+  <g class="bob">
+  <polygon points="40,62 50,12 82,50" fill="#6b4630"/><polygon points="160,62 150,12 118,50" fill="#6b4630"/>
+  <ellipse class="wl" cx="30" cy="150" rx="22" ry="56" fill="#6b4630"/><ellipse class="wr" cx="170" cy="150" rx="22" ry="56" fill="#6b4630"/>
+  <ellipse cx="100" cy="135" rx="82" ry="92" fill="#8a5a3c"/>
+  <ellipse cx="100" cy="170" rx="52" ry="56" fill="#d9b48f"/>
+  <path d="M74 150 q7 7 14 0 M94 150 q7 7 14 0 M114 150 q7 7 14 0 M84 172 q7 7 14 0 M104 172 q7 7 14 0 M94 194 q7 7 14 0" stroke="#a8825f" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <circle cx="68" cy="98" r="38" fill="#e9d3b4"/><circle cx="132" cy="98" r="38" fill="#e9d3b4"/>
+  <circle cx="68" cy="98" r="27" fill="#fff8e7"/><circle cx="132" cy="98" r="27" fill="#fff8e7"/>
+  <g class="pup"><circle cx="68" cy="98" r="17" fill="#ffb627"/><circle cx="68" cy="98" r="10" fill="#0b0d12"/><circle cx="72" cy="93" r="3.5" fill="#fff"/></g>
+  <g class="pup"><circle cx="132" cy="98" r="17" fill="#ffb627"/><circle cx="132" cy="98" r="10" fill="#0b0d12"/><circle cx="136" cy="93" r="3.5" fill="#fff"/></g>
+  <rect class="lid" clip-path="url(#${id}cl)" x="38" y="70" width="60" height="58" fill="#8a5a3c"/>
+  <rect class="lid" clip-path="url(#${id}cr)" x="102" y="70" width="60" height="58" fill="#8a5a3c"/>
+  <polygon points="91,116 109,116 100,137" fill="#f2a541"/>
+  <ellipse cx="80" cy="226" rx="14" ry="7" fill="#f2a541"/><ellipse cx="120" cy="226" rx="14" ry="7" fill="#f2a541"/>
+  ${hat}</g></svg>`;
+}
+// pose: look direction (-1..1), blink 0..1 (1 = shut), wing flap degrees, vertical bob px, tilt degrees
+function pose(id, { look = [0, 0], blink = 0, wing = 0, bob = 0, tilt = 0 } = {}) {
+  const s = $(id); if (!s) return;
+  s.querySelectorAll('.pup').forEach(p => p.setAttribute('transform', `translate(${look[0] * 8} ${look[1] * 6})`));
+  s.querySelectorAll('.lid').forEach(l => l.setAttribute('transform', `translate(0 71) scale(1 ${clamp(blink)}) translate(0 -71)`));
+  s.querySelector('.wl').setAttribute('transform', `rotate(${wing} 40 110)`);
+  s.querySelector('.wr').setAttribute('transform', `rotate(${-wing} 160 110)`);
+  s.querySelector('.bob').setAttribute('transform', `translate(0 ${bob}) rotate(${tilt} 100 230)`);
+}
+const blinkAt = (l, period = 3.3, off = 0) => { const ph = ((l + off) % period) / .16; return ph < 1 ? Math.sin(ph * Math.PI) : 0; };
+
+function roomSVG(id) {
+  const stars = [[90,70],[150,140],[250,60],[300,150],[60,190]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="2.5" fill="#c9d6e3"/>`).join('');
+  return `<svg class="room" id="${id}" viewBox="0 0 940 731">
+  <rect x="40" y="30" width="300" height="230" rx="10" fill="#0b1422" stroke="#1c2633" stroke-width="6"/>${stars}
+  <circle cx="250" cy="105" r="40" fill="#e8edf3"/><circle cx="268" cy="94" r="36" fill="#0b1422"/>
+  <line x1="190" y1="30" x2="190" y2="260" stroke="#1c2633" stroke-width="6"/>
+  <rect x="0" y="650" width="940" height="6" fill="#1c2633"/>
+  <rect x="80" y="470" width="170" height="180" rx="8" fill="#241c30"/><rect x="95" y="545" width="140" height="6" fill="#1a1424"/>
+  <g class="phone"><rect x="105" y="438" width="86" height="30" rx="8" fill="#0b0d12" stroke="#2a3442" stroke-width="3"/><rect class="screen" x="111" y="443" width="74" height="20" rx="4" fill="#ff453a"/></g>
+  <rect x="200" y="420" width="44" height="48" rx="8" fill="#130d0d" stroke="#2a1d1d" stroke-width="3"/><text x="222" y="452" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#ff453a">3:07</text>
+  <rect x="380" y="290" width="40" height="360" rx="8" fill="#2a1f3d"/>
+  <rect x="380" y="520" width="520" height="70" rx="8" fill="#3b2c55"/><rect x="400" y="590" width="20" height="60" fill="#2a1f3d"/><rect x="860" y="590" width="20" height="60" fill="#2a1f3d"/>
+  <rect x="410" y="478" width="480" height="48" rx="12" fill="#c9d6e3"/>
+  <ellipse cx="480" cy="472" rx="62" ry="24" fill="#e8edf3"/>
+  <g class="sleeper"><circle cx="478" cy="448" r="30" fill="#f0c8a0"/><path d="M450 440 Q470 410 506 436 Q490 428 470 434 Z" fill="#3a2a20"/>
+  <path d="M466 452 q6 4 12 0" stroke="#3a2a20" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+  <path class="blanket" d="M505 470 Q560 420 650 432 Q760 420 880 450 L890 520 L505 520 Z" fill="#5865a8"/>
+  <g class="zz" font-family="Caveat, cursive" font-weight="700" fill="#8fd3ff"><text class="z1" x="520" y="400" font-size="44">z</text><text class="z2" x="550" y="370" font-size="56">z</text><text class="z3" x="586" y="334" font-size="70">Z</text></g>
+  </svg>`;
+}
+function roomPose(id, l, { buzz = 0, sleep = 1 } = {}) {
+  const r = $(id); if (!r) return;
+  const jit = buzz ? Math.sin(l * 90) * 5 * buzz : 0;
+  r.querySelector('.phone').setAttribute('transform', `translate(${jit} 0)`);
+  r.querySelector('.screen').setAttribute('opacity', buzz ? .55 + .45 * Math.abs(Math.sin(l * 9)) : .25);
+  const breath = 1 + .045 * Math.sin(l * 2.1);
+  r.querySelector('.blanket').setAttribute('transform', `translate(0 520) scale(1 ${breath}) translate(0 -520)`);
+  ['z1', 'z2', 'z3'].forEach((z, i) => { const ph = ((l * .55 + i * .33) % 1);
+    const el = r.querySelector('.' + z); el.setAttribute('opacity', sleep * Math.sin(ph * Math.PI)); el.setAttribute('transform', `translate(${ph * 40} ${-ph * 50})`); });
+}
+
+$('room1').outerHTML = roomSVG('room1'); $('room9').outerHTML = roomSVG('room9');
+$('owl3').outerHTML = owlSVG('owl3'); $('owl4').outerHTML = owlSVG('owl4', 'detective');
+$('owl6').outerHTML = owlSVG('owl6', 'judge'); $('owl7').outerHTML = owlSVG('owl7'); $('owl9').outerHTML = owlSVG('owl9');
+
+// ---------- content ----------
 const INC = [
-  ['PROD-4521', 'NullPointerException dans PaymentService au paiement'],
-  ['PROD-4487', 'Acme Corp : impossible de payer (2 400 utilisateurs)'],
-  ['PROD-4498', 'Connexion : erreurs 502 par fenêtres de 30 s'],
-  ['PROD-4519', 'Envois de photos lents dans l\'app mobile'],
-  ['PROD-4506', 'Jobs batch en parallèle dans le worker pool']];
-$('s2cards').innerHTML = INC.map(([id, t]) => `<div class="card"><small>${id} · sévérité : —</small>${t}</div>`).join('');
+  ['PROD-4521', 'NullPointerException dans PaymentService', 80, 170, -4],
+  ['PROD-4487', 'Acme Corp : impossible de payer (2 400 utilisateurs)', 300, 320, 3],
+  ['PROD-4498', 'Connexion : erreurs 502 par fenêtres de 30 s', 70, 470, -2],
+  ['PROD-4519', 'Envois de photos lents dans l\'app mobile', 320, 620, 4],
+  ['PROD-4506', 'Jobs batch en parallèle dans le worker pool', 100, 770, -3]];
+$('s2cards').innerHTML = INC.map(([id, t], i) => `<div class="card" id="k${i}"><small>${id} · sévérité : —</small>${t}</div>`).join('');
 const DEP = [['payment-service', 'v4.8.2', '05-19 14:04'], ['signing-service', 'v2.1.4', '05-17 11:22'], ['auth-service', 'v6.0.0', '05-14 08:15'],
   ['frontend', 'v12.4.1', '05-20 06:50'], ['tenant-config', 'v3.2.1', '05-20 07:12']];
 $('s2deps').innerHTML = '<div class="dep" style="color:var(--agent)">$ tail deploys/recent.json</div>' +
   DEP.map(([s, v, d]) => `<div class="dep">${d}  <b>${s.padEnd(16)}</b>${v}</div>`).join('') +
   '<div class="dep" style="margin-top:20px; color:var(--agent)">$ ls runbooks/</div>' +
   ['auth-502-windows.md', 'cdn-upload-latency.md', 'payment-service-degraded.md'].map(r => `<div class="dep">${r}</div>`).join('');
+// red yarn: pins of cards ↔ deploy lines (a tangle, on purpose)
+const PIN = INC.map(([, , x, y]) => [x + 330, y - 2]);
+const DY = i => 150 + 36 * (i + 1) + 18;
+const YARN = [[PIN[0], [1030, DY(0)]], [PIN[1], [1030, DY(4)]], [PIN[2], [1030, DY(2)]], [PIN[3], [1030, DY(1)]], [PIN[4], [1030, DY(3)]],
+  [PIN[0], PIN[2]], [PIN[1], PIN[3]], [PIN[2], PIN[4]], [PIN[0], PIN[3]], [PIN[1], [1030, DY(3)]]];
+$('s2yarn').innerHTML = YARN.map(([a, b], i) => { const mx = (a[0] + b[0]) / 2, my = Math.max(a[1], b[1]) + 60;
+  return `<path id="y${i}" d="M${a[0]} ${a[1]} Q${mx} ${my} ${b[0]} ${b[1]}" stroke="#ff453a" stroke-width="3" fill="none" opacity=".85"/>`; }).join('');
 
 const TERM = [
   ['$ ops-agent triage', 'hl'], ['› lecture : 5 incidents · 5 déploiements · 3 runbooks', ''],
@@ -245,32 +355,34 @@ const TERM = [
   ['› verdict : P0 · confiance haute', 'hl']];
 const TERM_T = [0.3, 1.2, 2.2, 2.6, 3.2, 4.0, 4.6, 5.0, 5.4, 5.7, 6.2, 6.6, 7.2];
 
-const Q = [ // severity, color var, title, sub, final slot
+const Q = [
   ['P0', 'p0', 'PROD-4521 · NPE au paiement', 'rollback payment-service → v4.8.1'],
   ['P1', 'p1', 'PROD-4487 · Acme ne peut plus payer', 'même bug · désactiver le flag (v3.2.0)'],
   ['P2', 'p2', 'PROD-4498 · Connexion 502', 'pool de connexions saturé · runbook'],
   ['P2', 'p2', 'PROD-4519 · Envois de photos lents', 'TTL d\'URL signée · accord sécurité requis'],
-  ['—', 'line', 'PROD-4506 · Jobs batch parallèles', 'pas un incident · backlog']];
+  ['—', 'line', 'PROD-4506 · Jobs batch parallèles', 'pas un incident · au backlog']];
 $('s5q').innerHTML = Q.map((q, i) => `<div class="q" id="q${i}"><div class="s" style="background:var(--${q[1]}); ${q[1] === 'line' ? 'color:var(--dim)' : ''}">${q[0]}</div><div class="t">${q[2]}<small>${q[3]}</small></div></div>`).join('');
 
 const RULES = ['Résidence des données UE', 'Droit d\'audit', 'Résiliation', 'Plafond de responsabilité', 'Sous-traitants', 'Notification de fuite', 'Droit applicable'];
-const M = { // per rule: Acme, Globex, Sirius   x violation, w watch, o ok, l legal review
-  cells: [['x', 'o', 'x'], ['w', 'o', 'x'], ['o', 'o', 'x'], ['o', 'o', 'x'], ['x', 'o', 'x'], ['x', 'o', 'x'], ['o', 'o', 'l']] };
+const CELLS = [['x', 'o', 'x'], ['w', 'o', 'x'], ['o', 'o', 'x'], ['o', 'o', 'x'], ['x', 'o', 'x'], ['x', 'o', 'x'], ['o', 'o', 'l']];
 const CELL = { x: ['p0', 'VIOLATION'], w: ['p2', 'À SURVEILLER'], o: ['ok', 'OK'], l: ['legal', 'JURISTE'] };
 $('s6t').innerHTML = '<tr><th></th><th>Acme Data</th><th>Globex</th><th>Sirius</th></tr>' +
-  RULES.map((r, i) => `<tr><td class="r">${r}</td>${M.cells[i].map((c, j) => `<td class="c" id="c${i}${j}"></td>`).join('')}</tr>`).join('');
+  RULES.map((r, i) => `<tr><td class="r">${r}</td>${CELLS[i].map((c, j) => `<td class="c" id="c${i}${j}"></td>`).join('')}</tr>`).join('');
 
 // ---------- render(t): everything is a pure function of time ----------
 function renderAt(t) {
   t = clamp(t, 0, DUR);
+  let sx = 0, sy = 0;
+  for (const [at, d, a] of SHAKES) { const p = seg(t, at, at + d); if (p >= 0 && p <= 1) { const k = a * (1 - p); sx += k * Math.sin(t * 97); sy += k * Math.cos(t * 83); } }
+  $('cam').style.transform = `translate(${sx}px, ${sy}px)`;
   for (const [id, a, b] of SC) {
     const el = $(id), fade = 0.6;
     const o = t < a || t > b ? 0 : Math.min(1, (t - a) / fade, (b - t) / fade);
-    el.style.opacity = id === 's1' && t < fade ? 1 : o;
-    el.style.visibility = o > 0 || (id === 's1' && t < fade) ? 'visible' : 'hidden';
-    if (o > 0 || id === 's1') SCENE[id](t - a);
+    const first = id === 's1' && t < fade;
+    el.style.opacity = first ? 1 : o;
+    el.style.visibility = o > 0 || first ? 'visible' : 'hidden';
+    if (o > 0 || first) SCENE[id](t - a);
   }
-  // subtitles
   let sub = '';
   for (const [id, a] of SC) { const v = VO[id]; if (v && t >= a + v.at - .1 && t <= a + v.at + v.d + .4) sub = v.text; }
   $('subs').textContent = sub;
@@ -278,112 +390,130 @@ function renderAt(t) {
 }
 const SCENE = {
   s1(l) {
-    const pulse = .55 + .45 * Math.pow(Math.max(0, Math.sin(l * Math.PI * 1.6)), 6);
-    document.querySelector('#s1 .glow').style.opacity = pulse;
-    $('s1clock').style.color = l % 1 < .5 ? C('ink') : C('p0');
-    show(document.querySelector('#s1 .stats'), seg(l, 1.2, 2.2));
+    roomPose('room1', l, { buzz: l < 3 ? 1 : 0, sleep: 1 });
+    const clock = document.querySelector('#s1 .clock'); clock.style.opacity = l % 1 < .55 ? 1 : .35;
+    show(document.querySelector('#s1 .stats'), seg(l, 1.2, 2.0));
     show($('s1big'), seg(l, 3.0, 3.8));
+    const g = $('s1gag'); g.style.opacity = clamp(seg(l, 5.6, 6.2)); g.style.transform = `rotate(-3deg) scale(${.9 + .1 * back(seg(l, 5.6, 6.2))})`;
   },
   s2(l) {
-    [...$('s2cards').children].forEach((c, i) => show(c, seg(l, .2 + i * .45, .8 + i * .45), -60));
-    [...$('s2deps').children].forEach((c, i) => { c.style.opacity = clamp(seg(l, 1.8 + i * .22, 2.1 + i * .22)); });
-    show($('s2q'), seg(l, 7.6, 8.5));
+    INC.forEach(([, , x, y, r], i) => { const el = $('k' + i), p = seg(l, .2 + i * .4, 1.0 + i * .4);
+      el.style.left = x + 'px'; el.style.top = (y - 900 * (1 - bounce(p))) + 'px'; el.style.opacity = p > 0 ? 1 : 0;
+      el.style.transform = `rotate(${r * clamp(p * 1.2)}deg)`; });
+    [...$('s2deps').children].forEach((c, i) => { c.style.opacity = clamp(seg(l, 2.4 + i * .18, 2.7 + i * .18)); });
+    YARN.forEach((_, i) => { const p = $('y' + i), len = p.getTotalLength(), k = clamp(seg(l, 4.6 + i * .28, 5.3 + i * .28));
+      p.style.strokeDasharray = len; p.style.strokeDashoffset = len * (1 - k); });
+    show($('s2q'), seg(l, 7.6, 8.4));
+    const g = $('s2gag'); g.style.opacity = clamp(seg(l, 9.0, 9.6)); g.style.transform = `rotate(-2deg) translateY(${(1 - out(seg(l, 9.0, 9.6))) * 20}px)`;
   },
   s3(l) {
-    const r = out(seg(l, 0, 2.2));
-    const ring = $('s3ring'); ring.style.width = ring.style.height = (10 + r * 1700) + 'px'; ring.style.opacity = 1 - r;
-    const title = $('s3title'); title.style.opacity = clamp(seg(l, .5, 1.4)); title.style.letterSpacing = (0.12 - 0.14 * out(seg(l, .5, 2.4))) + 'em';
-    show($('s3sub'), seg(l, 2.0, 2.8));
+    const fly = out(seg(l, 0, 1.3)), o = $('owl3');
+    place(o, 1700 - 840 * fly, -260 + 470 * back(seg(l, 0, 1.3)), 220);
+    pose('owl3', { wing: l < 1.4 ? 40 * Math.sin(l * 26) * (1 - fly) + 10 : 4 * Math.sin(l * 3), blink: blinkAt(l, 2.6, .3), look: [Math.sin(l * .9) * .6, .2], bob: Math.sin(l * 3) * 3 });
+    const title = $('s3title'); title.style.opacity = clamp(seg(l, 1.0, 1.8)); title.style.letterSpacing = (0.12 - 0.14 * out(seg(l, 1.0, 2.6))) + 'em';
+    show($('s3sub'), seg(l, 2.2, 3.0));
+    const g = $('s3gag'); g.style.opacity = clamp(seg(l, 3.4, 4.0)); g.style.transform = `rotate(-4deg) translateX(${(1 - out(seg(l, 3.4, 4.0))) * 30}px)`;
   },
   s4(l) {
-    const lines = TERM.map(([s, cls], i) => {
-      const p = clamp(seg(l, TERM_T[i], TERM_T[i] + .35)); if (p <= 0) return '';
-      return `<span class="${cls}">${s.slice(0, Math.ceil(s.length * p))}</span>`;
-    }).filter(Boolean);
-    const cursor = Math.floor(l * 2) % 2 ? '▍' : ' ';
-    $('s4term').innerHTML = lines.join('\n') + `<span class="hl">${cursor}</span>`;
-    const flip = clamp(seg(l, 6.6, 7.0)), sev = $('s4sev');
-    sev.textContent = flip > .5 ? 'P0' : '?';
-    sev.style.background = flip > .5 ? C('p0') : C('line');
-    sev.style.transform = `rotateY(${flip < .5 ? flip * 180 : (1 - flip) * 180}deg) scale(${1 + .12 * Math.sin(clamp(seg(l, 7, 7.6)) * Math.PI)})`;
-    sev.style.boxShadow = flip > .5 ? `0 0 ${40 + 30 * Math.sin(l * 4)}px ${C('p0')}88` : 'none';
+    const lines = TERM.map(([s, cls], i) => { const p = clamp(seg(l, TERM_T[i], TERM_T[i] + .35)); if (p <= 0) return '';
+      return `<span class="${cls}">${s.slice(0, Math.ceil(s.length * p))}</span>`; }).filter(Boolean);
+    $('s4term').innerHTML = lines.join('\n') + `<span class="hl">${Math.floor(l * 2) % 2 ? '▍' : ' '}</span>`;
+    // detective owl perched on the terminal, magnifier sweeping the line being read
+    place($('owl4'), 880, -12, 160);
+    let li = 0; TERM_T.forEach((tt, i) => { if (l >= tt) li = i; });
+    const reading = l < 7.4;
+    pose('owl4', { look: reading ? [-.6, .9] : [.9, .3], blink: blinkAt(l, 3.1, 1.1), bob: Math.sin(l * 2.4) * 2, tilt: reading ? -6 : 4 });
+    const mx = reading ? 140 + (Math.sin(l * 2.2) * .5 + .5) * 640 : 860, my = reading ? 150 + li * 41.25 : 760;
+    place($('s4mag'), mx, my, 130, `rotate(${reading ? Math.sin(l * 2.2) * 8 : 20}deg)`);
+    $('s4mag').style.opacity = clamp(seg(l, .2, .6)) * (1 - clamp(seg(l, 7.4, 8.0)));
+    const on = l >= 7.0, sev = $('s4sev');
+    sev.textContent = on ? 'P0' : '?'; sev.style.background = on ? C('p0') : C('line');
+    sev.style.boxShadow = on ? `0 0 ${40 + 30 * Math.sin(l * 4)}px ${C('p0')}88` : 'none';
+    const st = $('s4stamp'), sp = seg(l, 6.75, 7.0);
+    st.style.opacity = sp < 0 ? 0 : .95; st.style.transform = `rotate(-14deg) scale(${sp < 1 ? 3 - 2 * clamp(sp) : 1 + .06 * Math.max(0, 1 - (l - 7) / .2)})`;
     show($('s4r1'), seg(l, 7.4, 8.0)); show($('s4r2'), seg(l, 8.2, 8.8)); show($('s4r3'), seg(l, 9.0, 9.6));
     show($('s4cmd'), seg(l, 13.0, 13.6)); show($('s4r4'), seg(l, 15.2, 15.8));
+    const g = $('s4gag'); g.style.opacity = clamp(seg(l, 10.2, 10.8)); g.style.transform = `rotate(-2deg) scale(${.92 + .08 * back(seg(l, 10.2, 10.8))})`;
   },
   s5(l) {
-    // cards enter in arrival order, then sort into severity order
-    const arrival = [3, 0, 4, 1, 2]; // shuffled start slots
+    const arrival = [3, 0, 4, 1, 2];
     Q.forEach((q, i) => {
-      const el = $('q' + i), from = 170 + arrival[i] * 140, to = 170 + i * 140;
-      const s = ease(seg(l, 4.0 + i * .12, 5.2 + i * .12));
+      const el = $('q' + i), from = 150 + arrival[i] * 135, to = 150 + i * 135;
+      const s = bounce(seg(l, 4.0 + i * .12, 5.0 + i * .12));
       el.style.top = (from + (to - from) * s) + 'px';
-      el.style.opacity = clamp(seg(l, .1 + i * .15, .6 + i * .15)) * (i === 4 ? 1 - .55 * clamp(seg(l, 7.3, 7.9)) : 1);
-      el.style.transform = `translateX(${i === 4 ? 60 * clamp(seg(l, 7.3, 7.9)) : 0}px)`;
+      el.style.opacity = clamp(seg(l, .1 + i * .15, .6 + i * .15));
+      if (i === 4) { // kicked into the backlog
+        const k = clamp(seg(l, 7.3, 8.1)), arc = Math.sin(k * Math.PI) * -260;
+        el.style.transform = `translate(${k * 1230}px, ${k * (720 - to - 10) + arc}px) rotate(${k * 540}deg) scale(${1 - .78 * k})`;
+        el.style.opacity = clamp(seg(l, .1 + i * .15, .6 + i * .15)) * (1 - clamp(seg(l, 8.0, 8.3)));
+      } else el.style.transform = `scale(${1 + .05 * Math.max(0, 1 - Math.abs(l - 5.0 - i * .12) / .15)})`;
     });
     show($('s5a'), seg(l, .8, 1.4)); show($('s5b'), seg(l, 2.6, 3.2));
-    $('s5strike').style.setProperty('--w', (100 * ease(seg(l, 3.1, 3.8))) + '%');
-    show($('s5c'), seg(l, 7.3, 7.9));
+    $('s5strike').style.setProperty('--w', (100 * ease(seg(l, 3.1, 3.7))) + '%');
+    const f = clamp(seg(l, 3.7, 6.2)), fish = $('s5fish');
+    place(fish, 1350 + f * 560, 470 + Math.sin(f * 18) * 14, 150, `rotate(${Math.cos(f * 18) * 10}deg) scaleX(-1)`);
+    fish.style.opacity = clamp(seg(l, 3.6, 3.9)) * (1 - clamp(seg(l, 5.9, 6.2)));
+    const g = $('s5gag'); g.style.opacity = clamp(seg(l, 3.9, 4.3)) * (1 - clamp(seg(l, 6.6, 7.0))); g.style.transform = 'rotate(-3deg)';
+    const bin = $('s5bin'); bin.style.opacity = clamp(seg(l, 6.6, 7.1)); bin.style.transform = `scale(${1 + .08 * Math.max(0, 1 - Math.abs(l - 8.05) / .15)})`;
+    const g2 = $('s5gag2'); g2.style.opacity = clamp(seg(l, 8.1, 8.4)); g2.style.transform = 'rotate(-6deg)';
   },
   s6(l) {
-    let red = 0;
-    M.cells.forEach((row, i) => row.forEach((c, j) => {
+    CELLS.forEach((row, i) => row.forEach((c, j) => {
       const at = 1.0 + (j * 7 + i) * .2, el = $(`c${i}${j}`), on = l >= at;
-      el.style.background = on ? C(CELL[c][0]) : C('line');
-      el.textContent = on ? CELL[c][1] : '';
+      el.style.background = on ? C(CELL[c][0]) : C('line'); el.textContent = on ? CELL[c][1] : '';
       el.style.transform = `scale(${on ? 1 + .1 * Math.max(0, 1 - (l - at) / .25) : .96})`;
-      if (on && (c === 'x' || c === 'l')) red++;
       el.style.boxShadow = j === 2 && l > 5.7 && c !== 'o' ? `0 0 ${18 + 10 * Math.sin(l * 5)}px ${C('p0')}99` : 'none';
     }));
-    const n = Math.round(10 * clamp(seg(l, 7.0, 9.0)));
-    $('s6n').textContent = n;
+    // judge owl + gavel: two knocks at 5.7 s and 6.0 s, then the red card
+    place($('owl6'), 1640, 700, 200);
+    pose('owl6', { look: l > 5.4 ? [-1, -.3] : [-.5, .2], blink: blinkAt(l, 3.4, 2), bob: Math.sin(l * 2) * 2, tilt: l > 5.6 && l < 6.4 ? -5 : 0 });
+    const knock = t0 => { const p = seg(l, t0 - .18, t0); return p >= 0 && p <= 1 ? -40 * Math.sin(p * Math.PI / 2) : (l > t0 && l < t0 + .12 ? 0 : -40 * clamp(seg(l, t0 + .12, t0 + .3))); };
+    const ang = l < 5.5 ? -40 : l < 5.85 ? knock(5.7) : knock(6.0);
+    const gv = $('s6gavel'); gv.style.opacity = clamp(seg(l, 4.6, 5.0)); gv.style.transform = `rotate(${ang}deg)`;
+    const rc = $('s6card'), rp = seg(l, 6.0, 6.35);
+    rc.style.opacity = clamp(rp * 3); rc.style.transform = `translateY(${(1 - back(rp)) * 120}px) rotate(${10 + Math.sin(l * 3) * 2}deg)`;
+    $('s6n').textContent = Math.round(10 * clamp(seg(l, 7.0, 9.0)));
     show(document.querySelector('#s6 .count'), seg(l, 6.6, 7.2));
     show($('s6m'), seg(l, 9.2, 9.8));
   },
   s7(l) {
     show($('s7h'), seg(l, .3, 1.0)); show($('s7u'), seg(l, 1.2, 1.8));
+    const g = $('s7gag'); g.style.opacity = clamp(seg(l, 4.0, 4.6)); g.style.transform = `rotate(-3deg) translateY(${(1 - out(seg(l, 4.0, 4.6))) * 20}px)`;
+    place($('owl7'), 150, 690, 170);
+    pose('owl7', { look: [1, .1], blink: blinkAt(l, 2.9, .4), wing: l > 4 && l < 6 ? 30 * Math.abs(Math.sin(l * 6)) : 3, bob: Math.sin(l * 3) * 3 });
     [['s7a', .6, 0], ['s7b', 4.2, 1], ['s7c', 8.4, 2]].forEach(([id, at, k]) => {
       const el = $(id), p = out(seg(l, at, at + 1.0));
-      el.style.left = (640 + k * 110 + (1 - p) * 600) + 'px';
-      el.style.top = (130 + k * 120) + 'px';
-      el.style.opacity = clamp(p);
+      el.style.left = (680 + k * 110 + (1 - p) * 600) + 'px'; el.style.top = (130 + k * 120) + 'px';
+      el.style.opacity = clamp(p); el.style.zIndex = k;
       el.style.transform = `perspective(1600px) rotateY(${-8 + 8 * p}deg) scale(${.98 + .02 * clamp(seg(l, at, at + 4))})`;
-      el.style.zIndex = k;
     });
   },
   s8(l) { show($('s8a'), seg(l, .6, 1.3)); show($('s8b'), seg(l, 2.6, 3.3)); show($('s8c'), seg(l, 4.9, 5.6)); },
-  s9(l) { show($('s9t'), seg(l, .3, 1.4), 40); show($('s9s'), seg(l, 2.2, 3.0)); },
+  s9(l) {
+    roomPose('room9', l + 3, { buzz: 0, sleep: 1 });
+    place($('owl9'), 388, 362, 120);
+    pose('owl9', { look: [Math.sin(l * .8) * .9, -.1], blink: 0, bob: Math.sin(l * 2) * 1.5 });
+    show($('s9t'), seg(l, .3, 1.4), 40); show($('s9s'), seg(l, 2.2, 3.0));
+  },
 };
 
-// ---------- scale stage to window ----------
-function fit() {
-  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
-  $('stage').style.transform = `scale(${s})`;
-}
+function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); $('stage').style.transform = `scale(${s})`; }
 addEventListener('resize', fit); fit();
 
-// ---------- capture mode: renderAt is driven externally ----------
 window.renderAt = renderAt;
 if (new URLSearchParams(location.search).has('capture')) { document.body.classList.add('capture'); renderAt(0); return; }
 
-// ---------- player ----------
 const audio = $('audio');
 const hasAudio = audio.getAttribute('src') && !audio.getAttribute('src').startsWith('{{');
 let playing = false, t0 = 0, base = 0;
 const now = () => playing ? (hasAudio ? audio.currentTime : base + (performance.now() - t0) / 1000) : base;
-function play() {
-  if (now() >= DUR) seekTo(0);
-  playing = true; t0 = performance.now(); $('play').textContent = 'Pause';
-  if (hasAudio) { audio.currentTime = base; audio.play().catch(() => {}); }
-}
+function play() { if (now() >= DUR) seekTo(0); playing = true; t0 = performance.now(); $('play').textContent = 'Pause';
+  if (hasAudio) { audio.currentTime = base; audio.play().catch(() => {}); } }
 function pause() { base = now(); playing = false; $('play').textContent = 'Lecture'; if (hasAudio) audio.pause(); }
 function seekTo(x) { base = clamp(x, 0, DUR); t0 = performance.now(); if (hasAudio) audio.currentTime = base; renderAt(base); }
-function loop() {
-  const t = now();
-  if (playing && t >= DUR) { pause(); base = DUR; }
-  renderAt(t);
-  $('seek').value = t; $('tc').textContent = `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')} / 2:00`;
-  requestAnimationFrame(loop);
-}
+function loop() { const t = now(); if (playing && t >= DUR) { pause(); base = DUR; }
+  renderAt(t); $('seek').value = t; $('tc').textContent = `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')} / 2:00`;
+  requestAnimationFrame(loop); }
 $('start').addEventListener('click', () => { document.body.classList.add('started'); play(); });
 $('play').addEventListener('click', () => playing ? pause() : play());
 $('restart').addEventListener('click', () => { seekTo(0); play(); });
