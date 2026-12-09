@@ -7,6 +7,7 @@ whichever mode produced it. Additive over the reference report:
                 {"since_run": str | null, "new": [ref], "changed": [ref], "removed": [ref]}
                 where a ref is "issues/PROD-4521.json", "contracts/acme-data-platform.md"
                 or "deploys/recent.json#payment-service@v4.8.2".
+  trace         step-by-step reasoning record for the dashboard (see Trace).
   run.degraded  LLM stages that fell back to heuristics in this run, e.g. ["triage"].
 """
 
@@ -151,6 +152,27 @@ class Summary(Model):
     deadline: Deadline | None
 
 
+class TraceStep(Model):
+    n: int
+    kind: Literal["tool", "thought", "model_call", "guardrail", "submit"]
+    title: str
+    tool: str | None = None
+    input: dict = {}
+    output_summary: str | None = None
+    issue_ids: list[str] = []
+    contract: str | None = None
+    status: Literal["ok", "rejected"] | None = None
+    text: str | None = None
+    t_ms: int | None = None
+
+
+class Trace(Model):
+    """How the run reached its conclusions. source: live (recorded during an LLM run), replayed
+    (tool calls re-executed from a run's log after the fact; no model thoughts), heuristic."""
+    source: Literal["live", "replayed", "heuristic"]
+    steps: list[TraceStep]
+
+
 class Report(Model):
     schema_version: Literal["1.0"]
     run: Run
@@ -159,3 +181,4 @@ class Report(Model):
     timeline: list[TimelineEvent]
     compliance: list[ContractReview]
     actions_log: list[ActionLog]
+    trace: Trace | None = None

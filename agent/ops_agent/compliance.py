@@ -15,6 +15,7 @@ from pydantic import BaseModel
 from .grounding import is_grounded
 from .loader import Repo, sections
 from .schema import RULES, Finding
+from .trace import CONTRACT_RULES_TOOL, Tracer, compliance_quote_step, findings_summary
 
 SECTION_KEYS = {
     "data_residency": "data processing", "audit_rights": "audit", "termination": "term",
@@ -26,19 +27,20 @@ NEAR_EQUIVALENT_LAW = ("california",)  # strong privacy regime (CCPA/CPRA) but n
 _NUM = {"one": 1, "two": 2, "three": 3, "six": 6, "twelve": 12}
 
 
-def review_all(repo: Repo, client=None, model: str = "") -> tuple[list[dict], list[str]]:
+def review_all(repo: Repo, client=None, model: str = "", tracer: Tracer | None = None) -> tuple[list[dict], list[str]]:
     """Returns (reviews, degraded contract paths). With no client, everything is heuristic."""
+    tracer = tracer or Tracer("heuristic")
     if client is None:
-        return [heuristic_review(repo, p) for p in repo.contracts], []
+        return [traced_heuristic_review(repo, p, tracer) for p in repo.contracts], []
     with ThreadPoolExecutor(max_workers=len(repo.contracts) or 1) as pool:
-        futures = {p: pool.submit(llm_review, repo, p, client, model) for p in repo.contracts}
+        futures = {p: pool.submit(llm_review, repo, p, client, model, tracer) for p in repo.contracts}
     reviews, degraded = [], []
     for path, fut in futures.items():
         try:
             reviews.append(fut.result())
         except Exception as exc:  # noqa: BLE001 - any failure degrades this one contract, not the run
             print(f"  compliance: {path} fell back to heuristic ({type(exc).__name__}: {exc})")
-            reviews.append(heuristic_review(repo, path))
+            reviews.append(traced_heuristic_review(repo, path, tracer))
             degraded.append(path)
     return reviews, degraded
 
@@ -75,7 +77,8 @@ Silence on a rule counts as the policy says (e.g. silence on residency is a viol
 </policy>"""
 
 
-def llm_review(repo: Repo, path: str, client, model: str) -> dict:
+def llm_review(repo: Repo, path: str, client, model: str, tracer: Tracer | None = None) -> dict:
+    tracer = tracer or Tracer("live")
     text = repo.contracts[path]
     feedback = ""
     for _ in range(2):  # one repair round, then give up and let the caller fall back
@@ -94,8 +97,13 @@ def llm_review(repo: Repo, path: str, client, model: str) -> dict:
             raise RuntimeError("model refused")
         findings = [f.model_dump() for f in response.parsed_output.findings]
         problems = _check(findings, text)
+        tracer.add("model_call", f"{model} reviews {path} against the 7 policy rules", contract=path,
+                   output_summary=findings_summary(findings), status="rejected" if problems else "ok",
+                   text="\n".join(problems) or None)
         if not problems:
-            return finalize(path, vendor_name(text), sorted(findings, key=lambda f: RULES.index(f["rule"])))
+            review = finalize(path, vendor_name(text), sorted(findings, key=lambda f: RULES.index(f["rule"])))
+            compliance_quote_step(tracer, repo, review)
+            return review
         feedback = "\n\nYour previous answer was rejected:\n- " + "\n- ".join(problems) + "\nFix these."
     raise ValueError("; ".join(problems))
 
@@ -112,6 +120,14 @@ def _check(findings: list[dict], text: str) -> list[str]:
 
 
 # ---------------------------------------------------------------- heuristic path
+
+def traced_heuristic_review(repo: Repo, path: str, tracer: Tracer) -> dict:
+    review = heuristic_review(repo, path)
+    tracer.add("tool", f"Applies the 7 policy rules to {path}", tool=CONTRACT_RULES_TOOL, input={"contract": path},
+               output_summary=findings_summary(review["findings"]), contract=path, status="ok")
+    compliance_quote_step(tracer, repo, review)
+    return review
+
 
 def heuristic_review(repo: Repo, path: str) -> dict:
     text = repo.contracts[path]

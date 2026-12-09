@@ -2,9 +2,9 @@
   "report": "/Users/f.bentaleb/Anthropic/Hackathon/always-on-agent/ops/latest.json",
   "run_id": "run-2026-12-09T13-47-37Z",
   "mode": "llm",
-  "evaluated_at": "2026-12-09T13:49:42Z",
-  "passed": 14,
-  "total": 14,
+  "evaluated_at": "2026-12-09T13:59:43Z",
+  "passed": 15,
+  "total": 15,
   "score": 1.0,
   "results": [
     {
@@ -90,6 +90,12 @@
       "check": "every compliance quote is found verbatim in its contract",
       "passed": true,
       "detail": "all grounded"
+    },
+    {
+      "category": "trace",
+      "check": "trace present and every tool step references a known tool",
+      "passed": true,
+      "detail": "32 steps (replayed)"
     }
   ]
 }

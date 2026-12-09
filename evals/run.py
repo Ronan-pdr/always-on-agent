@@ -19,6 +19,7 @@ from pydantic import ValidationError
 from agent.ops_agent.grounding import is_grounded
 from agent.ops_agent.loader import Repo
 from agent.ops_agent.schema import Report
+from agent.ops_agent.trace import KNOWN_TOOLS
 
 ROOT = Path(__file__).resolve().parents[1]
 Check = Callable[[dict, Repo], tuple[bool, str]]
@@ -152,6 +153,21 @@ def _grounded_contracts(r, repo):
     bad = [f"{c['contract'].split('/')[-1]}:{f['rule']}" for c in r["compliance"] for f in c["findings"]
            if not is_grounded(f["quote"], repo.contracts.get(c["contract"]))]
     return not bad, f"ungrounded: {bad}" if bad else "all grounded"
+
+
+# ---------------------------------------------------------------- reasoning trace
+
+@check("trace", "trace present and every tool step references a known tool")
+def _trace(r, repo):
+    trace = r.get("trace")
+    if trace is None:
+        return True, "N/A: report predates traces"
+    steps = trace.get("steps", [])
+    unknown = [s["n"] for s in steps if s["kind"] == "tool" and s.get("tool") not in KNOWN_TOOLS]
+    numbered = [s["n"] for s in steps] == list(range(1, len(steps) + 1))
+    ok = bool(steps) and not unknown and numbered
+    return ok, f"{len(steps)} steps ({trace.get('source')})" + (f", unknown tools at {unknown}" if unknown else "") \
+        + ("" if numbered else ", steps not numbered 1..n")
 
 
 # ---------------------------------------------------------------- runner

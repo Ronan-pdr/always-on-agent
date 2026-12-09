@@ -7,6 +7,7 @@ heuristic fallback.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from datetime import timedelta
 
 from .loader import Repo, deploy_ref, iso, sections, ts
@@ -171,3 +172,25 @@ def timeline(repo: Repo) -> list[dict]:
     for d in repo.deploys:
         events.append({"at": d["deployed_at"], "kind": "deploy", "ref": deploy_ref(d), "label": d["summary"]})
     return sorted(events, key=lambda e: e["at"])
+
+
+# ---------------------------------------------------------------- tool surface (LLM + heuristic + trace)
+
+def handlers(repo: Repo) -> dict[str, Callable[..., object]]:
+    """name -> callable, exactly as exposed to the model."""
+    def read_file(path: str) -> str:
+        if not path.startswith(("issues/", "deploys/", "runbooks/")) or ".." in path:
+            raise ValueError("only issues/, deploys/ and runbooks/ are readable")
+        return (repo.root / path).read_text()
+
+    def list_issues() -> list[dict]:
+        return [{"id": i["id"], "title": i["title"], "opened_at": i["opened_at"], "onset": onset(i)[0],
+                 "deadline": deadline(i)} for i in repo.issues.values()]
+
+    return {
+        "list_issues": list_issues, "read_file": read_file,
+        "deploys_near": lambda issue_id, hours_before=6: deploys_near(repo, issue_id, hours_before),
+        "match_stack_to_deploys": lambda issue_id: match_stack_to_deploys(repo, issue_id),
+        "match_runbooks": lambda issue_id: match_runbooks(repo, issue_id),
+        "get_timeline": lambda: timeline(repo),
+    }

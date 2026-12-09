@@ -18,6 +18,7 @@ from . import tools as T
 from .grounding import is_grounded
 from .loader import Repo, deploy_ref, ts
 from .schema import Incident, Model
+from .trace import Tracer, guardrail_steps, record_tool
 
 MAX_TURNS = 24
 MAX_SUBMISSIONS = 3
@@ -76,22 +77,25 @@ TOOLS = [
 ]
 
 
-def run_triage(repo: Repo, client, model: str, as_of: str, log: Callable[[str], None] = print) -> tuple[list[dict], str, int]:
+def run_triage(repo: Repo, client, model: str, as_of: str, tracer: Tracer | None = None,
+               log: Callable[[str], None] = print) -> tuple[list[dict], str, int]:
     """Returns (incidents, headline, tool_calls). Raises if no valid submission is produced."""
-    handlers = _handlers(repo)
+    tracer = tracer or Tracer("live")
+    handlers = T.handlers(repo)
     messages: list[dict] = [{"role": "user", "content":
                              f"It is {as_of}. Triage every open issue in this repository, then call submit_triage."}]
     tool_calls = submissions = 0
     for _ in range(MAX_TURNS):
         with client.beta.messages.stream(
             model=model, max_tokens=64000, system=SYSTEM, tools=TOOLS, messages=messages,
-            thinking={"type": "adaptive"}, output_config={"effort": "high"},
+            thinking={"type": "adaptive", "display": "summarized"}, output_config={"effort": "high"},
             cache_control={"type": "ephemeral"}, betas=[FALLBACK_BETA], fallbacks="default",
         ) as stream:
             response = stream.get_final_message()
         if response.stop_reason in ("refusal", "max_tokens"):
             raise RuntimeError(f"triage stopped: {response.stop_reason}")
         messages.append({"role": "assistant", "content": response.content})
+        _record_thoughts(tracer, response.content)
         uses = [b for b in response.content if b.type == "tool_use"]
         if not uses:
             messages.append({"role": "user", "content": "Call submit_triage with your final report."})
@@ -103,6 +107,12 @@ def run_triage(repo: Repo, client, model: str, as_of: str, log: Callable[[str], 
                 submissions += 1
                 parsed, problems = validate_submission(repo, use.input)
                 log(f"  submit_triage #{submissions}: " + ("ok" if not problems else f"{len(problems)} problem(s)"))
+                tracer.add("submit", f"Submits the triage (attempt {submissions})",
+                           output_summary=parsed.get("headline") if not problems else f"{len(problems)} problem(s)",
+                           issue_ids=[i["id"] for i in parsed.get("incidents", [])],
+                           status="rejected" if problems else "ok", text="\n".join(problems) or None)
+                if parsed:
+                    guardrail_steps(tracer, repo, parsed["incidents"])
                 if not problems:
                     return parsed["incidents"], parsed["headline"], tool_calls
                 if submissions >= MAX_SUBMISSIONS:
@@ -111,34 +121,25 @@ def run_triage(repo: Repo, client, model: str, as_of: str, log: Callable[[str], 
                 continue
             log(f"  tool {use.name}({json.dumps(use.input)})")
             try:
-                results.append(_result(use.id, json.dumps(handlers[use.name](**use.input), indent=1)))
-            except (KeyError, TypeError, ValueError) as exc:
+                out = record_tool(tracer, handlers, use.name, dict(use.input))
+                results.append(_result(use.id, out if isinstance(out, str) else json.dumps(out, indent=1)))
+            except (KeyError, TypeError, ValueError, OSError) as exc:
                 results.append(_result(use.id, f"Error: {exc}", True))
         messages.append({"role": "user", "content": results})
     raise RuntimeError(f"no valid submission after {MAX_TURNS} turns")
 
 
+def _record_thoughts(tracer: Tracer, content) -> None:
+    """Only what the model actually returned: visible text and summarized thinking."""
+    for block in content:
+        if block.type == "text" and block.text.strip():
+            tracer.add("thought", "Model says", text=block.text.strip())
+        elif block.type == "thinking" and getattr(block, "thinking", "").strip():
+            tracer.add("thought", "Model reasoning (summary)", text=block.thinking.strip())
+
+
 def _result(tool_use_id: str, content: str, is_error: bool = False) -> dict:
     return {"type": "tool_result", "tool_use_id": tool_use_id, "content": content, "is_error": is_error}
-
-
-def _handlers(repo: Repo) -> dict[str, Callable[..., object]]:
-    def read_file(path: str) -> str:
-        if not path.startswith(("issues/", "deploys/", "runbooks/")) or ".." in path:
-            raise ValueError("only issues/, deploys/ and runbooks/ are readable")
-        return (repo.root / path).read_text()
-
-    def list_issues() -> list[dict]:
-        return [{"id": i["id"], "title": i["title"], "opened_at": i["opened_at"], "onset": T.onset(i)[0],
-                 "deadline": T.deadline(i)} for i in repo.issues.values()]
-
-    return {
-        "list_issues": list_issues, "read_file": read_file,
-        "deploys_near": lambda issue_id, hours_before=6: T.deploys_near(repo, issue_id, hours_before),
-        "match_stack_to_deploys": lambda issue_id: T.match_stack_to_deploys(repo, issue_id),
-        "match_runbooks": lambda issue_id: T.match_runbooks(repo, issue_id),
-        "get_timeline": lambda: T.timeline(repo),
-    }
 
 
 def validate_submission(repo: Repo, raw: dict) -> tuple[dict, list[str]]:

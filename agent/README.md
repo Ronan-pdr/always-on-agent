@@ -34,4 +34,6 @@
 - **Human in the loop.** The agent can only annotate issues and open compliance tickets, and only with `--act`
   (`--gh` for GitHub). Rollbacks, flag flips and config changes have no executor: `requires_human` actions are
   logged as `needs_human` in `actions_log`. Writes are idempotent (one agent comment per issue, deduped tickets).
+- **Visible reasoning.** `report.trace` records every tool call (deterministic summaries), model text, submit attempt
+  and guardrail verdict; `source` is `live`, `replayed` (`backfill_trace.py`) or `heuristic`. No step is invented.
 - **Small on purpose.** Manual tool loop on the Messages API, pydantic for the contract, no framework.

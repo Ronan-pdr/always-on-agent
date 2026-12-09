@@ -777,5 +777,525 @@
       "status": "proposed",
       "detail": "one issue per contract"
     }
-  ]
+  ],
+  "trace": {
+    "source": "replayed",
+    "steps": [
+      {
+        "n": 1,
+        "kind": "tool",
+        "title": "Lists the open issues",
+        "tool": "list_issues",
+        "input": {},
+        "output_summary": "5 open issues: PROD-4487, PROD-4498, PROD-4506, PROD-4519, PROD-4521; PROD-4487 has a deadline at 07:58 UTC",
+        "issue_ids": [
+          "PROD-4487",
+          "PROD-4498",
+          "PROD-4506",
+          "PROD-4519",
+          "PROD-4521"
+        ],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 2,
+        "kind": "tool",
+        "title": "Builds the timeline of issues, symptom onsets and deploys",
+        "tool": "get_timeline",
+        "input": {},
+        "output_summary": "12 events, 2026-05-12 to 2026-05-20: 5 issues, 5 deploys, 2 reported symptom onsets",
+        "issue_ids": [],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 3,
+        "kind": "tool",
+        "title": "Reads issues/PROD-4487.json",
+        "tool": "read_file",
+        "input": {
+          "path": "issues/PROD-4487.json"
+        },
+        "output_summary": "\"Customer 'cannot complete checkout' (Acme Corp, 2400 users)\", opened 2026-05-20 07:33",
+        "issue_ids": [
+          "PROD-4487"
+        ],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 4,
+        "kind": "tool",
+        "title": "Reads issues/PROD-4498.json",
+        "tool": "read_file",
+        "input": {
+          "path": "issues/PROD-4498.json"
+        },
+        "output_summary": "\"Login endpoint occasionally returns 502 for ~30s windows\", opened 2026-05-12 22:14",
+        "issue_ids": [
+          "PROD-4498"
+        ],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 5,
+        "kind": "tool",
+        "title": "Reads issues/PROD-4506.json",
+        "tool": "read_file",
+        "input": {
+          "path": "issues/PROD-4506.json"
+        },
+        "output_summary": "\"Add support for parallel batch jobs in worker pool\", opened 2026-05-15 16:01",
+        "issue_ids": [
+          "PROD-4506"
+        ],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 6,
+        "kind": "tool",
+        "title": "Reads issues/PROD-4519.json",
+        "tool": "read_file",
+        "input": {
+          "path": "issues/PROD-4519.json"
+        },
+        "output_summary": "\"Slow image uploads in mobile app\", opened 2026-05-18 09:42",
+        "issue_ids": [
+          "PROD-4519"
+        ],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 7,
+        "kind": "tool",
+        "title": "Reads issues/PROD-4521.json",
+        "tool": "read_file",
+        "input": {
+          "path": "issues/PROD-4521.json"
+        },
+        "output_summary": "\"NullPointerException in PaymentService at checkout\", opened 2026-05-19 14:18",
+        "issue_ids": [
+          "PROD-4521"
+        ],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 8,
+        "kind": "tool",
+        "title": "Reads deploys/recent.json",
+        "tool": "read_file",
+        "input": {
+          "path": "deploys/recent.json"
+        },
+        "output_summary": "5 deploys: payment-service v4.8.2, signing-service v2.1.4, auth-service v6.0.0, frontend v12.4.1, tenant-config-service v3.2.1",
+        "issue_ids": [],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 9,
+        "kind": "tool",
+        "title": "Looks for deploys in the 24h before PROD-4487's onset",
+        "tool": "deploys_near",
+        "input": {
+          "issue_id": "PROD-4487",
+          "hours_before": 24
+        },
+        "output_summary": "onset 2026-05-20 07:25 ('as of 07:25 UTC'): payment-service v4.8.2, 1041 min before onset; frontend v12.4.1, 34 min before onset; tenant-config-service v3.2.1, 13 min before onset",
+        "issue_ids": [
+          "PROD-4487"
+        ],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 10,
+        "kind": "tool",
+        "title": "Looks for deploys in the 6h before PROD-4498's onset",
+        "tool": "deploys_near",
+        "input": {
+          "issue_id": "PROD-4498"
+        },
+        "output_summary": "onset 2026-05-12 22:14: auth-service v6.0.0, AFTER the report: ruled out",
+        "issue_ids": [
+          "PROD-4498"
+        ],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 11,
+        "kind": "tool",
+        "title": "Looks for deploys in the 72h before PROD-4519's onset",
+        "tool": "deploys_near",
+        "input": {
+          "issue_id": "PROD-4519",
+          "hours_before": 72
+        },
+        "output_summary": "onset 2026-05-16 09:42 ('2 days ago'): auth-service v6.0.0, 2966 min before onset; signing-service v2.1.4, after onset but before the report (partial match)",
+        "issue_ids": [
+          "PROD-4519"
+        ],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 12,
+        "kind": "tool",
+        "title": "Looks for deploys in the 6h before PROD-4521's onset",
+        "tool": "deploys_near",
+        "input": {
+          "issue_id": "PROD-4521"
+        },
+        "output_summary": "onset 2026-05-19 14:18: payment-service v4.8.2, 14 min before onset",
+        "issue_ids": [
+          "PROD-4521"
+        ],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 13,
+        "kind": "tool",
+        "title": "Matches PROD-4521's stack-trace frames to deployed files",
+        "tool": "match_stack_to_deploys",
+        "input": {
+          "issue_id": "PROD-4521"
+        },
+        "output_summary": "frames PaymentService.java:142, PaymentController.java:67: payment-service v4.8.2 changed PaymentController.java, PaymentService.java",
+        "issue_ids": [
+          "PROD-4521"
+        ],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 14,
+        "kind": "tool",
+        "title": "Matches PROD-4487's stack-trace frames to deployed files",
+        "tool": "match_stack_to_deploys",
+        "input": {
+          "issue_id": "PROD-4487"
+        },
+        "output_summary": "no stack trace in the issue",
+        "issue_ids": [
+          "PROD-4487"
+        ],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 15,
+        "kind": "tool",
+        "title": "Ranks runbooks against PROD-4487's symptoms",
+        "tool": "match_runbooks",
+        "input": {
+          "issue_id": "PROD-4487"
+        },
+        "output_summary": "best runbooks/payment-service-degraded.md (score 1: payment); next runbooks/auth-502-windows.md (0)",
+        "issue_ids": [
+          "PROD-4487"
+        ],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 16,
+        "kind": "tool",
+        "title": "Ranks runbooks against PROD-4498's symptoms",
+        "tool": "match_runbooks",
+        "input": {
+          "issue_id": "PROD-4498"
+        },
+        "output_summary": "best runbooks/auth-502-windows.md (score 12: /auth/login, 502, balancer, deploys, load); next runbooks/cdn-upload-latency.md (3)",
+        "issue_ids": [
+          "PROD-4498"
+        ],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 17,
+        "kind": "tool",
+        "title": "Ranks runbooks against PROD-4519's symptoms",
+        "tool": "match_runbooks",
+        "input": {
+          "issue_id": "PROD-4519"
+        },
+        "output_summary": "best runbooks/cdn-upload-latency.md (score 12: backend, cdn, dashboard, errors, image); next runbooks/auth-502-windows.md (2)",
+        "issue_ids": [
+          "PROD-4519"
+        ],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 18,
+        "kind": "tool",
+        "title": "Ranks runbooks against PROD-4521's symptoms",
+        "tool": "match_runbooks",
+        "input": {
+          "issue_id": "PROD-4521"
+        },
+        "output_summary": "best runbooks/payment-service-degraded.md (score 8: /checkout, error, latency, nullpointerexception, p99); next runbooks/cdn-upload-latency.md (1)",
+        "issue_ids": [
+          "PROD-4521"
+        ],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 19,
+        "kind": "tool",
+        "title": "Ranks runbooks against PROD-4506's symptoms",
+        "tool": "match_runbooks",
+        "input": {
+          "issue_id": "PROD-4506"
+        },
+        "output_summary": "no runbook matches",
+        "issue_ids": [
+          "PROD-4506"
+        ],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 20,
+        "kind": "tool",
+        "title": "Reads runbooks/payment-service-degraded.md",
+        "tool": "read_file",
+        "input": {
+          "path": "runbooks/payment-service-degraded.md"
+        },
+        "output_summary": "Runbook: Payment Service Degraded (26 lines)",
+        "issue_ids": [],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 21,
+        "kind": "tool",
+        "title": "Reads runbooks/auth-502-windows.md",
+        "tool": "read_file",
+        "input": {
+          "path": "runbooks/auth-502-windows.md"
+        },
+        "output_summary": "Runbook: Login 502 Windows (18 lines)",
+        "issue_ids": [],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 22,
+        "kind": "tool",
+        "title": "Reads runbooks/cdn-upload-latency.md",
+        "tool": "read_file",
+        "input": {
+          "path": "runbooks/cdn-upload-latency.md"
+        },
+        "output_summary": "Runbook: CDN Upload Latency (18 lines)",
+        "issue_ids": [],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 23,
+        "kind": "submit",
+        "title": "Submits the triage (attempt 1)",
+        "tool": null,
+        "input": {},
+        "output_summary": "Acme checkout outage (PROD-4487, P1, CTO call at 07:58Z) is the known guest-checkout NPE at PaymentService.java:142 from payment-service v4.8.2 (PROD-4521). Enabling the cohort-B 'guest-checkout' flag in tenant-config-service v3.2.1 at 07:12Z exposed Acme to it, so on-call should revert that flag to v3.2.0 now, then hotfix line 142.",
+        "issue_ids": [
+          "PROD-4521",
+          "PROD-4487",
+          "PROD-4498",
+          "PROD-4519",
+          "PROD-4506"
+        ],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 24,
+        "kind": "guardrail",
+        "title": "Verifies 21 evidence quotes appear verbatim in their sources",
+        "tool": null,
+        "input": {},
+        "output_summary": "21/21 found verbatim",
+        "issue_ids": [
+          "PROD-4487",
+          "PROD-4498",
+          "PROD-4506",
+          "PROD-4519",
+          "PROD-4521"
+        ],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 25,
+        "kind": "guardrail",
+        "title": "Checks every suspected deploy exists and shipped before its issue was opened",
+        "tool": null,
+        "input": {},
+        "output_summary": "3 suspected deploys, all real and causally ordered",
+        "issue_ids": [
+          "PROD-4521",
+          "PROD-4487",
+          "PROD-4519"
+        ],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 26,
+        "kind": "guardrail",
+        "title": "Checks incident links are mutual and non-incidents carry no severity",
+        "tool": null,
+        "input": {},
+        "output_summary": "links: PROD-4487<->PROD-4521",
+        "issue_ids": [
+          "PROD-4487",
+          "PROD-4521"
+        ],
+        "contract": null,
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 27,
+        "kind": "model_call",
+        "title": "claude-sonnet-5-5 reviews contracts/acme-data-platform.md against the 7 policy rules",
+        "tool": null,
+        "input": {},
+        "output_summary": "3 violations, 3 warnings, 1 ok (violations: data_residency, subprocessors, breach_notification)",
+        "issue_ids": [],
+        "contract": "contracts/acme-data-platform.md",
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 28,
+        "kind": "guardrail",
+        "title": "Verifies 7 quotes appear verbatim in contracts/acme-data-platform.md",
+        "tool": null,
+        "input": {},
+        "output_summary": "7/7 found verbatim",
+        "issue_ids": [],
+        "contract": "contracts/acme-data-platform.md",
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 29,
+        "kind": "model_call",
+        "title": "claude-sonnet-5-5 reviews contracts/globex-messaging.md against the 7 policy rules",
+        "tool": null,
+        "input": {},
+        "output_summary": "0 violations, 0 warnings, 7 ok",
+        "issue_ids": [],
+        "contract": "contracts/globex-messaging.md",
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 30,
+        "kind": "guardrail",
+        "title": "Verifies 7 quotes appear verbatim in contracts/globex-messaging.md",
+        "tool": null,
+        "input": {},
+        "output_summary": "7/7 found verbatim",
+        "issue_ids": [],
+        "contract": "contracts/globex-messaging.md",
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 31,
+        "kind": "model_call",
+        "title": "claude-sonnet-5-5 reviews contracts/sirius-storage.md against the 7 policy rules",
+        "tool": null,
+        "input": {},
+        "output_summary": "6 violations, 1 warnings, 0 ok (violations: data_residency, audit_rights, termination, liability_cap, subprocessors, breach_notification)",
+        "issue_ids": [],
+        "contract": "contracts/sirius-storage.md",
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      },
+      {
+        "n": 32,
+        "kind": "guardrail",
+        "title": "Verifies 7 quotes appear verbatim in contracts/sirius-storage.md",
+        "tool": null,
+        "input": {},
+        "output_summary": "7/7 found verbatim",
+        "issue_ids": [],
+        "contract": "contracts/sirius-storage.md",
+        "status": "ok",
+        "text": null,
+        "t_ms": null
+      }
+    ]
+  }
 }

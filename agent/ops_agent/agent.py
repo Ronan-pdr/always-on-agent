@@ -14,6 +14,7 @@ from . import tools as T
 from .actions import run_actions
 from .loader import Repo, iso, ts
 from .schema import Report
+from .trace import Tracer, heuristic_triage_steps
 
 TRIAGE_MODEL = "claude-opus-5-5"
 EXTRACTION_MODEL = "claude-sonnet-5-5"
@@ -42,19 +43,22 @@ def run(root: Path, *, use_llm: bool = True, act: bool = False, gh: bool = False
     client = make_client() if use_llm else None
     degraded: list[str] = []
     tool_calls = 0
+    tracer = Tracer("live" if client else "heuristic")
 
     with ThreadPoolExecutor(max_workers=1) as pool:
-        contracts = pool.submit(compliance.review_all, repo, client, EXTRACTION_MODEL)
+        contracts = pool.submit(compliance.review_all, repo, client, EXTRACTION_MODEL, tracer)
         incidents = None
         if client:
             try:
                 print(f"triage: {TRIAGE_MODEL} tool loop")
-                incidents, headline, tool_calls = llm.run_triage(repo, client, TRIAGE_MODEL, as_of)
+                incidents, headline, tool_calls = llm.run_triage(repo, client, TRIAGE_MODEL, as_of, tracer)
             except Exception as exc:  # noqa: BLE001 - any API or validation failure -> heuristic fallback
                 print(f"triage: LLM failed ({type(exc).__name__}: {exc}); falling back to heuristic")
                 degraded.append("triage")
         if incidents is None:
             incidents, headline = heuristic.triage(repo)
+            tracer.source = "heuristic"
+            heuristic_triage_steps(tracer, repo, incidents, headline)
         reviews, degraded_contracts = contracts.result()
     degraded += [f"compliance:{p}" for p in degraded_contracts]
     llm_ran = client is not None and "triage" not in degraded
@@ -79,6 +83,7 @@ def run(root: Path, *, use_llm: bool = True, act: bool = False, gh: bool = False
         "timeline": T.timeline(repo),
         "compliance": reviews,
         "actions_log": [],
+        "trace": tracer.to_dict(),
     }
     report["actions_log"] = run_actions(report, root, iso(now), act=act, gh=gh)
     report["run"]["duration_s"] = round(time.monotonic() - started, 1)
