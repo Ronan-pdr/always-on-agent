@@ -2,10 +2,18 @@
 
 A 2-minute pre-sales film of the Always-On Ops Agent, in French, with voice-over and subtitles.
 
-| Output | Where |
+| Output | File |
 |---|---|
-| Interactive web version (plays with sound, seekable) | https://claude.ai/artifact/3NwzeseMz414Db9f3UrubY (private to the repo owner until shared) |
-| MP4 1920×1080, 25 fps, H.264 + AAC | built locally by `./make.sh` into `out/` (not committed: ~100 MB) |
+| **Video** MP4 1920×1080, 25 fps, H.264 + AAC, 2:00, 47 MB | [`dist/always-on-film.mp4`](dist/always-on-film.mp4) |
+| Standalone web version (open in a browser, plays with sound, seekable, works offline) | [`dist/always-on-film.html`](dist/always-on-film.html) |
+| Subtitles (French, SRT for LinkedIn/YouTube/Teams) | [`dist/always-on-film.fr.srt`](dist/always-on-film.fr.srt) |
+| Final soundtrack (voice + music mix) | [`dist/soundtrack.m4a`](dist/soundtrack.m4a) |
+| Voice-over clips, one per scene | [`dist/voice-over/`](dist/voice-over/) |
+| Contact sheet (9 stills for review) | [`dist/stills/contact-sheet.jpg`](dist/stills/contact-sheet.jpg) |
+| Hosted interactive version (private until shared) | https://claude.ai/artifact/3NwzeseMz414Db9f3UrubY |
+
+To watch: open `dist/always-on-film.mp4` on GitHub ("View raw" downloads it), or clone the repo and double-click it.
+`make.sh` rebuilds everything into `out/`. Copy the result into `dist/` when you want to publish a new cut.
 
 ## Storyboard
 
