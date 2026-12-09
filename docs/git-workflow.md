@@ -56,6 +56,7 @@ Routine commits keep their own format: `ops-agent: incident triage <date>`.
 - **M2 — Production quality**: evals, CI, event-driven triggers, notifications.
 
 ## Avoiding conflicts between parallel agents
+- **GitHub is the source of truth.** `git fetch --prune` and re-read issues before acting. Use one `git worktree` per agent in a shared clone (see `AGENTS.md` §0).
 - Each issue lists its **Files in scope**. Two `status:ready` issues touching the same file are placed in the same lane in [backlog.md](backlog.md), so do them in sequence.
 - Shared hot spots: `README.md`, `CLAUDE.md`, `routines/incident-triage.md`, `docs/routines.md`. Keep edits there small and rebase right before opening the PR.
 - `docs/worklog.md` is append-only: add your line at the end, which keeps merge conflicts trivial.
