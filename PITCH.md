@@ -35,10 +35,10 @@ Design principle: **tools establish facts, the model makes judgments, evals keep
 If the API is unavailable, a heuristic mode produces the same schema, so the pipeline never goes dark.
 
 ## 3-minute demo script
-1. **(0:00) Hook.** "It's 07:38. Acme's CTO is on a call in 20 minutes. Five tickets are open. Here's what our agent did before anyone woke up." Open the dashboard and point at the countdown.
+1. **(0:00) Hook.** "It's 07:34. Acme's CTO is on a call in 24 minutes. Five tickets are open. Here's what our agent did before anyone woke up." Open the dashboard and point at the countdown.
 2. **(0:30) Root cause.** Open the guest-checkout cluster. Two tickets, one bug. Show the timeline: payment v4.8.2 → NPE in 14 min; the cohort-B flag flip → Acme down in 13 min. The frontend deploy is visibly ruled out.
 3. **(1:15) Judgment.** PROD-4498: the "obvious" suspect (auth v6.0.0) shipped two days *after* the issue, so the agent rules it out. PROD-4519: medium confidence, verify by region first, and the security sign-off caveat. PROD-4506: not an incident.
-4. **(1:50) Compliance.** Heatmap: Globex clean, Sirius red across all 7 rules, Acme with 3 violations and 2 nuanced warnings (California law, 60-day audit).
+4. **(1:50) Compliance.** Heatmap: Globex clean (the control), Sirius with 6 violations plus a governing-law warning, Acme with 3 violations and 3 warnings. Point out the judgment: Malaysia has a data protection law (PDPA) but isn't on the policy's list, so the agent flags it for legal review instead of overclaiming.
 5. **(2:20) Trust.** Run `python -m evals.run`: the scorecard shows every trap caught and every quote verified against its source. Approve one action in the UI. "It proposes, you decide."
 6. **(2:45) Always-on.** Show the routine prompt and the PR it opens on each run. Close: "Your 3am on-call, minus the 3am."
 

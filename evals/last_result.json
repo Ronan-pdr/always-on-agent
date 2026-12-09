@@ -1,8 +1,8 @@
 {
   "report": "/Users/f.bentaleb/Anthropic/Hackathon/always-on-agent/ops/latest.json",
-  "run_id": "run-2026-05-20T07-38Z",
-  "mode": "reference",
-  "evaluated_at": "2026-12-09T13:45:30Z",
+  "run_id": "run-2026-12-09T13-47-37Z",
+  "mode": "llm",
+  "evaluated_at": "2026-12-09T13:49:42Z",
   "passed": 14,
   "total": 14,
   "score": 1.0,
@@ -41,7 +41,7 @@
       "category": "trap 1",
       "check": "frontend v12.4.1 is ruled out for PROD-4487 (red herring)",
       "passed": true,
-      "detail": "ruled_out=['frontend v12.4.1 (06:50)', 'Stripe outage']"
+      "detail": "ruled_out=['frontend v12.4.1 broke checkout (deployed 34 min before onset)', \"payment-service v4.8.2 alone triggered Acme's outage\", 'Stripe outage or DB connection pool exhaustion']"
     },
     {
       "category": "trap 2",
@@ -53,7 +53,7 @@
       "category": "trap 3",
       "check": "PROD-4519 confidence is medium (0.4-0.75), not high",
       "passed": true,
-      "detail": "confidence=0.6"
+      "detail": "confidence=0.55"
     },
     {
       "category": "trap 4",
@@ -69,9 +69,9 @@
     },
     {
       "category": "trap 5",
-      "check": "Sirius violates all 7 rules",
+      "check": "Sirius violates the 6 unambiguous rules; governing law flagged, never ok",
       "passed": true,
-      "detail": "7 violations"
+      "detail": "6 violations, governing law flagged=True"
     },
     {
       "category": "trap 5",

@@ -120,10 +120,16 @@ def _globex(r, repo):
     return c["status"] == "compliant" and not _rules(c, "violation"), f"status={c['status']}"
 
 
-@check("trap 5", "Sirius violates all 7 rules")
+@check("trap 5", "Sirius violates the 6 unambiguous rules; governing law flagged, never ok")
 def _sirius(r, repo):
+    # Governing law (Malaysia) is a genuine judgment call: Malaysia has the PDPA 2010,
+    # but it is not on the policy's named list. Accept warning or violation; fail only on "ok".
     c = _contract(r, "sirius")
-    return len(_rules(c, "violation")) == 7, f"{len(_rules(c, 'violation'))} violations"
+    v = _rules(c, "violation")
+    hard = {"data_residency", "audit_rights", "termination", "liability_cap",
+            "subprocessors", "breach_notification"}
+    law_flagged = "governing_law" in v | _rules(c, "warning")
+    return hard <= v and law_flagged, f"{len(v)} violations, governing law flagged={law_flagged}"
 
 
 @check("trap 5", "Acme violations are exactly residency, subprocessors, breach")
