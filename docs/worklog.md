@@ -84,3 +84,6 @@ Append-only. One line (or short block) per change: date, who, what, why, link.
 - User rule: nothing may live only on a laptop. Committed the built deliverables to `demo/film/dist/`: MP4 (47 MB), standalone HTML film, French SRT subtitles, soundtrack, per-scene voice-over clips, contact sheet. Frames (3,000 JPEGs) are not stored; `make.sh` regenerates them.
 - Root README links the film.
 
+### 2026-12-09 — ElevenLabs voice-over (Claude Code session)
+- After the user approved a budget of about 1,150 of 10,000 free credits, generated the 9 voice-over lines with ElevenLabs (premade voice Brian, `eleven_v4`, French). Only TTS was used: no music or sound effects, to protect the free quota.
+- Rebuilt the film with `VOICE_DIR=voice-elevenlabs ./make.sh` and replaced `demo/film/dist/` (MP4, HTML, SRT, soundtrack, voice clips). Source clips are committed in `demo/film/voice-elevenlabs/`, so rebuilding costs no credits.
