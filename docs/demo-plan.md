@@ -21,7 +21,7 @@
 | 4:30 | Closing meta-wow: *"This repo was built by a team of AI agents in parallel"*, showing the PR graph and issues #11–#26 closed by agents. | Mic drop | everyone |
 
 ## Reliability (a demo that fails is not a wow)
-- `scripts/demo_reset.sh` restores the exact pre-demo state in one command, so the demo can be rehearsed endlessly (#25).
+- `bash scripts/demo_reset.sh` restores `issues/`, `deploys/recent.json`, `contracts/`, and `reports/` to the `demo-baseline` tag via PR and closes any `demo` / `DEMO-` / `Initech CRM` GitHub issues in one idempotent command (#25). Pass `--dry-run` to preview.
 - Every live step has a fallback: a pre-recorded video of the full run and screenshots (#17).
 - Rehearse 3 times end to end. Measure real routine latency and put the measured number on the slide, never a guess.
 
