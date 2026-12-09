@@ -1,0 +1,29 @@
+{
+  "Acme Data Platform": {
+    "Data residency": "violation",
+    "Audit rights": "watch",
+    "Termination": "compliant",
+    "Liability cap": "compliant",
+    "Subprocessors": "violation",
+    "Breach notification": "violation",
+    "Governing law": "compliant"
+  },
+  "Globex Messaging": {
+    "Data residency": "compliant",
+    "Audit rights": "compliant",
+    "Termination": "compliant",
+    "Liability cap": "compliant",
+    "Subprocessors": "compliant",
+    "Breach notification": "compliant",
+    "Governing law": "compliant"
+  },
+  "Sirius Storage": {
+    "Data residency": "violation",
+    "Audit rights": "violation",
+    "Termination": "violation",
+    "Liability cap": "violation",
+    "Subprocessors": "violation",
+    "Breach notification": "violation",
+    "Governing law": "legal"
+  }
+}
