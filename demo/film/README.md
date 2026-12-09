@@ -40,5 +40,12 @@ Every figure in the film comes from the repo data (`issues/`, `deploys/`, `repor
 - `encode.swift`: AVFoundation encodes the frames and audio into the MP4.
 - `shots.mjs`: re-captures the GitHub screenshots in `shots/`.
 
-## Better voice
-The default voice is macOS "Thomas". To use ElevenLabs (or a human recording), generate one clip per scene from `vo.tsv` (`s1`…`s9`, any format `afconvert` reads) into a folder and run `VOICE_DIR=that-folder ./make.sh`.
+## Voice
+The published cut uses **ElevenLabs**: voice *Brian* (premade, works on the free plan), model `eleven_v4`, `language_code=fr`, stability 0.5, similarity 0.75, each line generated with the previous and next lines as context. Cost: about 1,150 characters of the 10,000 monthly free quota.
+The generated clips are committed in `voice-elevenlabs/`, so the film can be rebuilt **without spending credits**:
+
+```bash
+VOICE_DIR=voice-elevenlabs ./make.sh
+```
+
+Plain `./make.sh` falls back to the free macOS voice "Thomas". To change the script, edit `vo.tsv`, regenerate only the lines you changed, and keep each line about 1 s shorter than its slot.

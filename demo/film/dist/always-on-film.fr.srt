@@ -1,35 +1,35 @@
 1
-00:00:00,600 --> 00:00:07,060
+00:00:00,600 --> 00:00:08,240
 Trois heures sept. Le paiement est en panne. Deux mille quatre cents paiements bloqués. Et votre astreinte dort.
 
 2
-00:00:10,600 --> 00:00:18,610
+00:00:10,600 --> 00:00:19,520
 Cinq incidents ouverts. Cinq déploiements récents. Trois procédures. Le temps qu'un humain fasse le lien, chaque minute coûte.
 
 3
-00:00:22,600 --> 00:00:27,460
+00:00:22,600 --> 00:00:28,330
 Voici l'Always-On Ops Agent. Un agent Claude qui veille, jour et nuit.
 
 4
-00:00:30,600 --> 00:00:46,060
+00:00:30,600 --> 00:00:45,840
 Il lit chaque incident, croise les déploiements, et suit vos runbooks. Verdict : P0. Le déploiement payment-service 4.8.2, poussé douze secondes avant la panne, est en cause. Il propose le retour à la version précédente.
 
 5
-00:00:55,600 --> 00:01:04,660
+00:00:55,600 --> 00:01:05,400
 Il relie la panne d'Acme au même bug, écarte la fausse piste, classe chaque ticket par priorité, et repère celui qui n'est même pas un incident.
 
 6
-00:01:08,600 --> 00:01:19,220
+00:01:08,600 --> 00:01:19,760
 Chaque lundi, il audite vos contrats fournisseurs. Trois contrats, sept règles. Sirius en viole six. Dix alertes ouvertes automatiquement, clause à l'appui.
 
 7
-00:01:25,600 --> 00:01:32,900
+00:01:25,600 --> 00:01:33,240
 Ce n'est pas une maquette. Les tickets GitHub, les rapports, les commentaires : tout a été écrit par l'agent.
 
 8
-00:01:40,600 --> 00:01:48,330
+00:01:40,600 --> 00:01:48,970
 Chaque conclusion est sourcée. Il recommande, vous décidez. Et il tourne seul, sans que personne n'appuie sur un bouton.
 
 9
-00:01:52,600 --> 00:01:57,100
+00:01:52,600 --> 00:01:57,130
 Laissez l'agent veiller. Votre équipe, elle, peut dormir.
