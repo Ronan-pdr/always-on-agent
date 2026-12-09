@@ -63,7 +63,7 @@ python3 scripts/inject_incident.py p0-eu-outage
 **Action:** Press **`2`** on the dashboard to switch to the **Compliance Wall**.
 
 **On screen:**
-- **Proactive Deadline Banner** at the top: *"Globex Messaging Inc. contract expires 2027-01-15 — N days from now."*
+- **Proactive Deadline Banner** at the top: *"Globex Messaging Inc. contract expires 2027-01-15 (37 days from now)"* — loaded live from `reports/deadlines.json` (`LIVE: reports/deadlines.json`).
 - **Contract × Policy Matrix**: Globex all green, Acme 3 red violations, **Sirius Storage a wall of red (6/7 failures + 1 legal review)**.
 
 **Say:**
@@ -78,12 +78,12 @@ python3 scripts/inject_incident.py p0-eu-outage
 **On screen:** Show the GitHub Actions green checks (`validate/data` + `validate/evals`) on any recent PR.
 
 **Say:**
-> *"What separates a hackathon toy from production ops is **determinism**. Every prompt lives in Git, reviewed via PRs. Every PR runs JSON Schema validation and **46 deterministic golden evals** (`scripts/eval.py`) proving we didn't regress triage severity, deploy correlation, or compliance verdicts."*
+> *"What separates a hackathon toy from production ops is **determinism**. Every prompt lives in Git, reviewed via PRs. Every PR runs JSON Schema validation and **65 deterministic golden evals** (`scripts/eval.py` — including prompt-injection and contract-deadline checks) proving we didn't regress triage severity, deploy correlation, or compliance verdicts."*
 
 | Metric | Value | Source |
 |---|---|---|
 | Live triage time | `[MEASURE IN REHEARSAL]` s (target < 90 s) | Measured via War-Room timer |
-| Golden eval score | **46 / 46 (100%)** | `python3 scripts/eval.py` in CI |
+| Golden eval score | **65 / 65 (100%)** | `python3 scripts/eval.py` in CI |
 | Contract violations caught | **10** (9 violations + 1 legal review) | Issues `#1`–`#10` |
 | Irreversible prod actions taken | **0** | Hard rule in `CLAUDE.md` |
 | Idempotent re-run latency | **3 s** ("No new incidents") | [Session log](https://claude.ai/code/session_012BwQGhnL5BbZvL3pZdSchr) |
@@ -94,7 +94,7 @@ python3 scripts/inject_incident.py p0-eu-outage
 **On screen:** Tab 3 — Closed Pull Requests list (`https://github.com/Ronan-pdr/always-on-agent/pulls?q=is%3Apr+is%3Amerged`).
 
 **Say:**
-> *"One last thing: this entire repository — the live war-room dashboard, the injector, the reset script, the JSON Schemas, the 46 CI evals — was built in parallel by a team of autonomous AI agents coordinating through GitHub issues, isolated worktrees, and branch-protected PRs. Thank you!"*
+> *"One last thing: this entire repository — the live war-room dashboard, the 2-minute French film, the injector, the reset script, the JSON Schemas, the 65 CI evals — was built in parallel by a team of autonomous AI agents coordinating through GitHub issues, isolated worktrees, and branch-protected PRs. Thank you!"*
 
 ---
 
@@ -107,7 +107,7 @@ python3 scripts/inject_incident.py p0-eu-outage
    - Real repo screenshots: `demo/film/shots/findings.jpg`, `demo/film/shots/issue7.jpg`, `demo/film/shots/report.jpg`
 2. **Dashboard works offline:** `site/index.html` embeds the full snapshot of all 5 triaged incidents and the compliance matrix — zero blank screen even without Wi-Fi.
 3. **Pre-verified cloud session link:** Show the 3-second idempotency run at https://claude.ai/code/session_012BwQGhnL5BbZvL3pZdSchr.
-4. **Local eval proof in 1 second:** Run `python3 scripts/eval.py` in the terminal to show `46/46 (100.0%)` live.
+4. **Local eval proof in 1 second:** Run `python3 scripts/eval.py` in the terminal to show `65/65 (100.0%)` live.
 
 ---
 
@@ -116,7 +116,7 @@ python3 scripts/inject_incident.py p0-eu-outage
 - **Q: What if the agent hallucinates a root cause or executes a bad rollback?**
   - *A: It never executes production actions (`0 irreversible actions`). Every conclusion must quote exact timestamps/lines from `deploys/recent.json` or `runbooks/*.md`, and anything unverified is explicitly labeled a hypothesis with the exact verification command.*
 - **Q: How do you prevent prompt changes from breaking the agent?**
-  - *A: Prompts are versioned in Git (`routines/*.md`), `main` is branch-protected, and every PR runs `scripts/validate_data.py` (JSON Schemas) + `scripts/eval.py` (46 golden checks) in GitHub Actions.*
+  - *A: Prompts are versioned in Git (`routines/*.md`), `main` is branch-protected, and every PR runs `scripts/validate_data.py` (JSON Schemas) + `scripts/eval.py` (65 golden checks) in GitHub Actions.*
 - **Q: Won't an hourly routine spam duplicate issues and comments?**
   - *A: No — both routines are strictly idempotent. Triage skips incidents already carrying an `ops-agent` comment (verified in 3s in cloud run), and compliance/mirroring search open GitHub issues by exact title before creating anything.*
 - **Q: What happens when a policy clause is ambiguous (like Malaysia governing law)?**
