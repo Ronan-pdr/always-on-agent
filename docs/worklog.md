@@ -55,3 +55,6 @@ Append-only. One line (or short block) per change: date, who, what, why, link.
 
 ### Demo reset script (Antigravity, #25)
 - Added `scripts/demo_reset.sh` (idempotent reset to `demo-baseline` tag via PR + closes `demo`/`DEMO-`/`Initech CRM` issues) and created the `demo-baseline` tag on `origin/main`.
+
+### Golden evals (Antigravity, #13)
+- Added `tests/expected/triage.json`, `tests/expected/compliance.json`, `scripts/eval.py`, and `docs/evals.md`. Verified 100% pass on `main` and negative test failure with readable diff.

@@ -1,0 +1,37 @@
+{
+  "PROD-4521": {
+    "is_incident": true,
+    "severity": "P0",
+    "root_cause_deploy": "payment-service@v4.8.2",
+    "linked_incidents": ["PROD-4487"],
+    "assignee": "tom.bryce@bts-synthetic.example"
+  },
+  "PROD-4487": {
+    "is_incident": true,
+    "severity": "P1",
+    "root_cause_deploy": "tenant-config-service@v3.2.1",
+    "linked_incidents": ["PROD-4521"],
+    "assignee": "tom.bryce@bts-synthetic.example"
+  },
+  "PROD-4498": {
+    "is_incident": true,
+    "severity": "P2",
+    "root_cause_deploy": null,
+    "linked_incidents": [],
+    "assignee": "maya.singh@bts-synthetic.example"
+  },
+  "PROD-4519": {
+    "is_incident": true,
+    "severity": "P2",
+    "root_cause_deploy": "signing-service@v2.1.4",
+    "linked_incidents": [],
+    "assignee": "yuki.tanaka@bts-synthetic.example"
+  },
+  "PROD-4506": {
+    "is_incident": false,
+    "severity": null,
+    "root_cause_deploy": null,
+    "linked_incidents": [],
+    "assignee": "priya.shah@bts-synthetic.example"
+  }
+}
