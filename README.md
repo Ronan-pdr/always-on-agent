@@ -1,3 +1,17 @@
+# Always-On Ops Agent
+
+> An agent that watches production while you sleep: it correlates incidents with deploys, rules out red herrings, audits vendor contracts, and leaves humans a short list of decisions to approve.
+
+- **Pitch & demo script:** [PITCH.md](PITCH.md)
+- **Agent:** [agent/](agent/) · **Evals:** [evals/](evals/) · **Routine prompt:** [.claude/routines/ops-agent.md](.claude/routines/ops-agent.md)
+- **Dashboard:** [dashboard/](dashboard/) · **Latest report:** [ops/latest.json](ops/latest.json) · [ops/BRIEFING.md](ops/BRIEFING.md)
+
+```bash
+python -m agent.ops_agent && python -m evals.run && open dashboard/dist/index.html
+```
+
+---
+
 # Synthetic Enterprise Repo
 
 This is the working environment for the Always-On Ops Agent. Fork or clone this into a GitHub repo on your own account, then point your routine at it.
