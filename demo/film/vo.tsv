@@ -1,0 +1,9 @@
+s1	10	Trois heures sept. Le paiement est en panne. Deux mille quatre cents paiements bloqués. Et votre astreinte dort.
+s2	12	Cinq incidents ouverts. Cinq déploiements récents. Trois procédures. Le temps qu'un humain fasse le lien, chaque minute coûte.
+s3	8	Voici l'Always-On Ops Agent. Un agent Claude qui veille, jour et nuit.
+s4	25	Il lit chaque incident, croise les déploiements, et suit vos runbooks. Verdict : P zéro. Le déploiement payment-service quatre point huit point deux, poussé douze secondes avant la panne, est en cause. Il propose le retour à la version précédente.
+s5	13	Il relie la panne d'Acme au même bug, écarte la fausse piste, classe chaque ticket par priorité, et repère celui qui n'est même pas un incident.
+s6	17	Chaque lundi, il audite vos contrats fournisseurs. Trois contrats, sept règles. Sirius en viole six. Dix alertes ouvertes automatiquement, clause à l'appui.
+s7	15	Ce n'est pas une maquette. Les tickets GitHub, les rapports, les commentaires : tout a été écrit par l'agent.
+s8	12	Chaque conclusion est sourcée. Il recommande, vous décidez. Et il tourne seul, sans que personne n'appuie sur un bouton.
+s9	8	Laissez l'agent veiller. Votre équipe, elle, peut dormir.
