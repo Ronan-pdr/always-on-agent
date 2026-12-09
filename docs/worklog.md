@@ -61,3 +61,6 @@ Append-only. One line (or short block) per change: date, who, what, why, link.
 
 ### JSON Schemas in CI (Antigravity, #15)
 - Added `schemas/incident.schema.json` and `schemas/deploys.schema.json` and upgraded `scripts/validate_data.py` to enforce them (stdlib only).
+
+### Evals in CI (Antigravity, #14)
+- Added `evals` job running `python3 scripts/eval.py` to `.github/workflows/validate.yml` on every PR and push to `main`.
