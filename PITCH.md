@@ -36,6 +36,7 @@ If the API is unavailable, a heuristic mode produces the same schema, so the pip
 
 ## 3-minute demo script
 1. **(0:00) Hook.** "It's 07:34. Acme's CTO is on a call in 24 minutes. Five tickets are open. Here's what our agent did before anyone woke up." Open the dashboard and point at the countdown.
+   Then let **"How the agent reasoned"** replay at 2×: Opus reads the tickets, checks the deploys before each one, matches stack traces and runbooks; the guardrails verify every quote; Sonnet audits each contract. The evidence board fills in live.
 2. **(0:30) Root cause.** Open the guest-checkout cluster. Two tickets, one bug. Show the timeline: payment v4.8.2 → NPE in 14 min; the cohort-B flag flip → Acme down in 13 min. The frontend deploy is visibly ruled out.
 3. **(1:15) Judgment.** PROD-4498: the "obvious" suspect (auth v6.0.0) shipped two days *after* the issue, so the agent rules it out. PROD-4519: medium confidence, verify by region first, and the security sign-off caveat. PROD-4506: not an incident.
 4. **(1:50) Compliance.** Heatmap: Globex clean (the control), Sirius with 6 violations plus a governing-law warning, Acme with 3 violations and 3 warnings. Point out the judgment: Malaysia has a data protection law (PDPA) but isn't on the policy's list, so the agent flags it for legal review instead of overclaiming.
