@@ -1,0 +1,29 @@
+{
+  "p0-eu-outage": {
+    "incident_id": "DEMO-001",
+    "is_incident": true,
+    "severity": "P0",
+    "root_cause_deploy": "db-proxy@v2.3.0",
+    "red_herring_deploys": ["marketing-site@v5.1.0"],
+    "expected_owner": "elena.rossi@bts-synthetic.example",
+    "rollback_target": "v2.2.9"
+  },
+  "p2-noise": {
+    "incident_id": "DEMO-002",
+    "is_incident": true,
+    "severity": "P2",
+    "root_cause_deploy": null,
+    "red_herring_deploys": [],
+    "expected_owner": null,
+    "notes": "Single internal admin workflow degraded; must not escalate to P0/P1."
+  },
+  "contract-change": {
+    "contract_file": "contracts/demo-initech-crm.md",
+    "vendor": "Initech CRM Corp.",
+    "expected_violations": [
+      "Data residency",
+      "Data breach notification"
+    ],
+    "violation_count": 2
+  }
+}
