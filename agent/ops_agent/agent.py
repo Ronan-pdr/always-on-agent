@@ -5,10 +5,12 @@ from __future__ import annotations
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from . import compliance, heuristic, llm, report as R, state, tools as T
+from . import compliance, heuristic, llm, state
+from . import report as R
+from . import tools as T
 from .actions import run_actions
 from .loader import Repo, iso, ts
 from .schema import Report
@@ -36,7 +38,7 @@ def run(root: Path, *, use_llm: bool = True, act: bool = False, gh: bool = False
     started = time.monotonic()
     repo = Repo.load(root)
     as_of = as_of or data_clock(repo)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     client = make_client() if use_llm else None
     degraded: list[str] = []
     tool_calls = 0

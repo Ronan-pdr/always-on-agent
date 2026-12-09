@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 
 from . import tools as T
-from .loader import Repo, deploy_ref, ts
+from .loader import Repo
 
 # Differential diagnosis: (symptom regex in the issue, hypothesis it rules out, why).
 DIFFERENTIALS = [
@@ -133,7 +133,7 @@ def _finalize(repo: Repo, d: dict) -> dict:
     oncall = (re.search(r"#[\w-]+oncall", rb_text) or [None])[0]
     owner = oncall or (f"{deploy['service']} on-call" if deploy else
                        f"{rb_path.split('/')[-1].split('-')[0]} on-call" if rb_path else "on-call")
-    actions = _actions(repo, issue, cause, deploy, rb_text, owner, partial, d["links"])
+    actions = _actions(issue, cause, deploy, rb_text, owner, partial, d["links"])
     feature = d.get("feature")
     return base | {
         "classification": "incident", "severity": severity, "confidence": confidence,
@@ -141,13 +141,13 @@ def _finalize(repo: Repo, d: dict) -> dict:
                     rb_path.split("/")[-1].removesuffix(".md") if rb_path else issue["id"].lower()),
         "linked_to": sorted(d["links"]),
         "assignee_suggestion": f"CSM + {owner}" if tenant_scoped else owner,
-        "suspected_cause": _cause(repo, issue, cause, deploy, rb_path, rb_text, near, partial, d["links"]),
+        "suspected_cause": _cause(issue, cause, deploy, rb_path, rb_text, near, partial, d["links"]),
         "runbook": {"path": rb_path, "section": _rb_section(rb_text, frames, partial, tenant_scoped)} if rb_path else None,
         "recommended_actions": actions, "do_not": do_not, "evidence": evidence, "ruled_out": ruled_out,
     }
 
 
-def _cause(repo, issue, cause, deploy, rb_path, rb_text, near, partial, links) -> dict | None:
+def _cause(issue, cause, deploy, rb_path, rb_text, near, partial, links) -> dict | None:
     if not cause and not rb_path:
         return None
     if not cause:
@@ -171,14 +171,14 @@ def _cause(repo, issue, cause, deploy, rb_path, rb_text, near, partial, links) -
     return {"deploy": ref, "delta_minutes": None if partial else cause["delta_minutes"], "summary": summary}
 
 
-def _actions(repo, issue, cause, deploy, rb_text, owner, partial, links) -> list[dict]:
+def _actions(issue, cause, deploy, rb_text, owner, partial, links) -> list[dict]:
     acts = []
     check = T.runbook_section(rb_text, "First check")
     if partial and check:
         acts.append(_act("investigate", _plain(check.split("\n")[0]), owner, "none", True))
     if not cause and (fix := T.runbook_section(rb_text, "The fix")):
         steps = [_plain(re.sub(r"^\d+\.\s*", "", s)) for s in fix.splitlines() if re.match(r"\d+\.", s.strip())]
-        for kind, step in zip(("investigate", "mitigate", "fix"), steps):
+        for kind, step in zip(("investigate", "mitigate", "fix"), steps, strict=False):
             acts.append(_act(kind, step, owner, "medium" if kind == "fix" else "low" if kind == "mitigate" else "none", True))
     if deploy and deploy["rollback_available"]:
         acts.append(_act("mitigate", f"Roll back {deploy['service']} to {deploy['last_known_good']}"

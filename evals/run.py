@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import json
 import sys
-from datetime import datetime, timezone
+from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Callable
 
 from pydantic import ValidationError
 
@@ -178,7 +178,7 @@ def main(argv: list[str]) -> int:
     print(scorecard(results, f"{path} (mode={report.get('run', {}).get('mode')})"))
     passed = sum(r["passed"] for r in results)
     out = {"report": str(path), "run_id": report.get("run", {}).get("id"), "mode": report.get("run", {}).get("mode"),
-           "evaluated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+           "evaluated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "passed": passed, "total": len(results), "score": round(passed / len(results), 3), "results": results}
     (ROOT / "evals/last_result.json").write_text(json.dumps(out, indent=2) + "\n")
     return 0 if passed == len(results) else 1

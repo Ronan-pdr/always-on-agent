@@ -12,10 +12,7 @@ from datetime import timedelta
 from .loader import Repo, deploy_ref, iso, sections, ts
 
 _WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "a": 1}
-_STOP = set("""the and for with that this from have has are was were not but our their they them
-into over than then when what which while about after before other others only also just been
-being does done each more most some such very will would could should data service services
-users user customer customers issue issues""".split())
+_STOP = set(["the", "and", "for", "with", "that", "this", "from", "have", "has", "are", "was", "were", "not", "but", "our", "their", "they", "them", "into", "over", "than", "then", "when", "what", "which", "while", "about", "after", "before", "other", "others", "only", "also", "just", "been", "being", "does", "done", "each", "more", "most", "some", "such", "very", "will", "would", "could", "should", "data", "service", "services", "users", "user", "customer", "customers", "issue", "issues"])
 
 
 # ---------------------------------------------------------------- issue facts

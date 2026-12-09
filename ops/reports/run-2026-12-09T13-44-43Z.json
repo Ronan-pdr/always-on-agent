@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "run": {
-    "id": "run-2026-12-09T13-44-02Z",
+    "id": "run-2026-12-09T13-44-43Z",
     "as_of": "2026-05-20T07:34:00Z",
-    "generated_at": "2026-12-09T13:44:02Z",
+    "generated_at": "2026-12-09T13:44:43Z",
     "mode": "heuristic",
     "models": {
       "triage": "heuristic",
@@ -652,77 +652,77 @@
   ],
   "actions_log": [
     {
-      "at": "2026-12-09T13:44:02Z",
+      "at": "2026-12-09T13:44:43Z",
       "kind": "issue_update",
       "target": "PROD-4521",
       "status": "proposed",
       "detail": "severity=P0, link PROD-4487, triage comment"
     },
     {
-      "at": "2026-12-09T13:44:02Z",
+      "at": "2026-12-09T13:44:43Z",
       "kind": "remediation",
       "target": "PROD-4521",
       "status": "needs_human",
       "detail": "Roll back payment-service to v4.8.1."
     },
     {
-      "at": "2026-12-09T13:44:02Z",
+      "at": "2026-12-09T13:44:43Z",
       "kind": "issue_update",
       "target": "PROD-4487",
       "status": "proposed",
       "detail": "severity=P1, link PROD-4521, triage comment"
     },
     {
-      "at": "2026-12-09T13:44:02Z",
+      "at": "2026-12-09T13:44:43Z",
       "kind": "remediation",
       "target": "PROD-4487",
       "status": "needs_human",
       "detail": "Roll back tenant-config-service to v3.2.0, undoing \"Enable feature flag 'guest-checkout' for cohort B (Acme Corp included)\"."
     },
     {
-      "at": "2026-12-09T13:44:02Z",
+      "at": "2026-12-09T13:44:43Z",
       "kind": "issue_update",
       "target": "PROD-4498",
       "status": "proposed",
       "detail": "severity=P2, triage comment"
     },
     {
-      "at": "2026-12-09T13:44:02Z",
+      "at": "2026-12-09T13:44:43Z",
       "kind": "remediation",
       "target": "PROD-4498",
       "status": "needs_human",
       "detail": "Short-term: bump DB_POOL_SIZE in auth-service/config/prod.yaml from 30 to 60 and redeploy."
     },
     {
-      "at": "2026-12-09T13:44:02Z",
+      "at": "2026-12-09T13:44:43Z",
       "kind": "issue_update",
       "target": "PROD-4519",
       "status": "proposed",
       "detail": "severity=P2, triage comment"
     },
     {
-      "at": "2026-12-09T13:44:02Z",
+      "at": "2026-12-09T13:44:43Z",
       "kind": "remediation",
       "target": "PROD-4519",
       "status": "needs_human",
       "detail": "Roll back signing-service to v2.1.3."
     },
     {
-      "at": "2026-12-09T13:44:02Z",
+      "at": "2026-12-09T13:44:43Z",
       "kind": "issue_update",
       "target": "PROD-4506",
       "status": "proposed",
       "detail": "relabel enhancement, no severity"
     },
     {
-      "at": "2026-12-09T13:44:02Z",
+      "at": "2026-12-09T13:44:43Z",
       "kind": "github_issue",
       "target": "compliance: acme-data-platform (3 violations, 2 warnings)",
       "status": "proposed",
       "detail": "one issue per contract"
     },
     {
-      "at": "2026-12-09T13:44:02Z",
+      "at": "2026-12-09T13:44:43Z",
       "kind": "github_issue",
       "target": "compliance: sirius-storage (7 violations)",
       "status": "proposed",
