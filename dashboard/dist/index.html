@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Always-On Ops Agent</title>
+<meta name="claude:search" content="An operations console showing an AI agent's overnight report on production: incidents grouped by root cause, a deploy-versus-incident correlation timeline, a vendor contract compliance heatmap and a log of proposed actions. Reviewers step through incidents with the keyboard and approve or reject each recommended action. It looks like a dense, calm incident-management tool in the style of Linear or Datadog.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an incident console read by on-call engineers at 07:38, minutes before a customer call
+   IDEA the on-call pager handoff: one finding on top, a queue to work through, every claim backed by a quoted source
+   PICTURE deploys vs incidents on one time axis, the causal link drawn in red and red herrings crossed out
+   COLOUR white or near-black ground, graphite ink, severity hues (red P0, orange P1, amber P2) used only on marks and chips
+   TYPE Inter for everything, JetBrains Mono for ids, versions, paths and times
+   LAYOUT sticky status bar; finding + countdown; KPI strip; timeline full width; queue | detail; compliance matrix | clause; log */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0b0d);--panel:light-dark(#f7f8fa,#111317);--raise:light-dark(#ffffff,#15171c);
+--line:light-dark(#e3e6ea,#262a31);--line2:light-dark(#eef0f3,#1b1e24);
+--ink:light-dark(#0d1117,#eceef2);--mute:light-dark(#545e6b,#a0a8b4);--faint:light-dark(#7f8894,#727b87);
+--red:light-dark(#d1281b,#ff6b61);--redbg:light-dark(#fdeceb,#2c1514);
+--orange:light-dark(#b93d06,#ff9150);--orangebg:light-dark(#fff1e7,#2b1b10);
+--amber:light-dark(#8f5700,#f2b544);--amberbg:light-dark(#fff5dc,#2a2210);
+--green:light-dark(#0b7140,#43d08c);--greenbg:light-dark(#e6f5ec,#0f231a);
+--blue:light-dark(#2952cc,#7fa4ff);--bluebg:light-dark(#edf2fe,#151c2c);
+--sel:light-dark(#f2f5fb,#171b24);
+--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-feature-settings:"cv11","ss01";overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+a{color:var(--blue)}
+.mono,code{font-family:var(--mono);font-size:.92em}
+code{overflow-wrap:anywhere}
+.i{width:16px;height:16px;flex:none;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:1440px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-left,0px))}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+kbd{font:500 12px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--raise);color:var(--mute)}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;height:52px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;white-space:nowrap}
+.brand small{font-weight:400;color:var(--faint)}
+.live{display:flex;align-items:center;gap:14px;flex:1;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden}
+.live b{color:var(--ink);font-weight:500}
+.live .sep{width:1px;height:14px;background:var(--line)}
+.pulse{position:relative;width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}
+.pulse::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--green);opacity:0;animation:ping 2.4s ease-out infinite}
+@keyframes ping{0%{transform:scale(.5);opacity:.7}100%{transform:scale(1.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pulse::after{animation:none}}
+.tb{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;min-width:32px;padding:0 9px;border:1px solid var(--line);border-radius:7px;background:var(--raise);cursor:pointer;color:var(--mute);font-size:13px}
+.tb:hover{color:var(--ink);border-color:var(--faint)}
+.hide-s{display:contents}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:40px;padding:28px 0 24px}
+.eyebrow{color:var(--mute);font-size:13px;margin:0 0 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+h1{font-size:clamp(24px,2.5vw,32px);line-height:1.15;letter-spacing:-.02em;font-weight:600;margin:0 0 18px;text-wrap:balance;max-width:34em}
+.finds{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:8px 28px}
+.finds li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line2);font-size:14px}
+.finds li .i{margin-top:3px}
+.finds b{font-weight:600}
+.dl{border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px;background:var(--panel);display:flex;flex-direction:column;gap:12px;align-self:start}
+.dl-h{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute)}
+.dl-t{font:600 clamp(40px,4.4vw,52px)/1 Inter,system-ui,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--red)}
+.dl-t.ok{color:var(--ink)}
+.dl-s{font-size:14px;color:var(--ink);margin-top:-4px}
+.prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden;display:flex}
+.prog i{display:block;height:100%}
+.dl .row{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;height:40px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.cta:hover{opacity:.9}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:28px}
+.kpi{padding:12px 16px;background:var(--bg);display:flex;flex-direction:column;gap:2px}
+.kpi .k{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);white-space:nowrap}
+.kpi .v{font-size:26px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi .s{font-size:13px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* sections */
+section{margin-bottom:36px}
+.sh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+h2{font-size:16px;font-weight:600;margin:0;letter-spacing:-.01em}
+.sh p{margin:0;color:var(--mute);font-size:13px}
+.sh .r{margin-left:auto;color:var(--faint);font-size:13px;display:flex;gap:6px;align-items:center}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+
+/* chips */
+.sev{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 7px;border-radius:5px;font:600 12px var(--mono);white-space:nowrap;flex:none}
+.sev svg{width:12px;height:12px}
+.s0{color:var(--red);background:var(--redbg)}.s1{color:var(--orange);background:var(--orangebg)}.s2,.s3{color:var(--amber);background:var(--amberbg)}.sn{color:var(--mute);background:var(--line2)}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:1px 7px;border:1px solid var(--line);border-radius:5px;font-size:12.5px;color:var(--mute);background:var(--raise);white-space:nowrap}
+.chip.mono{font-size:12px}
+button.chip{cursor:pointer}button.chip:hover{color:var(--ink);border-color:var(--faint)}
+
+/* timeline */
+.tlw{overflow-x:auto;padding:6px 0 0}
+#tl{display:block;width:100%;min-width:780px}
+#tl text{font-family:Inter,system-ui,sans-serif;font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+#tl text.t2{fill:var(--faint);font:12px var(--mono)}
+#tl text.lane{fill:var(--mute);font-weight:500}
+#tl .ev{cursor:default}#tl .ev.go{cursor:pointer}
+#tl .ev.go:hover text:first-of-type{text-decoration:underline}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 16px 12px;border-top:1px solid var(--line2);font-size:13px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* queue + detail */
+.qd{display:grid;grid-template-columns:minmax(330px,420px) minmax(0,1fr);gap:16px;align-items:start}
+.queue{padding:6px}
+.grp{padding:10px 10px 6px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.grp b{color:var(--ink);font-weight:600}
+.grp .rc{margin-left:auto;display:inline-flex;align-items:center;gap:5px;color:var(--red);font-weight:500;font-size:12.5px}
+.grp.linked{border-top:1px solid var(--line2)}
+.grp:first-child{border-top:0}
+.links{position:relative}
+.links.multi::before{content:"";position:absolute;left:4px;top:14px;bottom:14px;width:2px;border-radius:2px;background:var(--red);opacity:.55}
+.q{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;width:100%;text-align:left;padding:10px 10px 10px 14px;border:1px solid transparent;border-radius:8px;background:none;cursor:pointer;margin:1px 0}
+.q:hover{background:var(--panel)}
+.q[aria-selected=true]{background:var(--sel);border-color:color-mix(in srgb,var(--blue) 35%,var(--line))}
+.q .t{font-weight:500;line-height:1.35}
+.q .m{grid-column:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--mute)}
+.q .id{font:500 12px var(--mono);color:var(--mute)}
+.conf{display:inline-flex;align-items:center;gap:6px;font:12px var(--mono);color:var(--mute);white-space:nowrap}
+.conf i{display:block;width:44px;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.conf i b{display:block;height:100%;background:var(--ink);border-radius:2px}
+.q .need{margin-left:auto;color:var(--blue);font-weight:500}
+.q .need.done{color:var(--green)}
+.q.triaged .t{color:var(--mute)}
+
+.detail{position:sticky;top:68px;max-height:calc(100vh - 84px);overflow:auto;overscroll-behavior:contain}
+.dh{padding:18px 20px 14px;border-bottom:1px solid var(--line2)}
+.dh .top1{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:13px;color:var(--mute)}
+.dh h3{font-size:20px;line-height:1.25;letter-spacing:-.015em;margin:0 0 10px;font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute)}
+.meta span{display:inline-flex;gap:5px;align-items:center}
+.meta b{color:var(--ink);font-weight:500}
+.blk{padding:16px 20px;border-bottom:1px solid var(--line2)}
+.blk:last-child{border-bottom:0}
+.blk h4{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--mute);display:flex;align-items:center;gap:6px}
+.blk h4 .n{color:var(--faint);font-weight:400}
+.cause{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
+.dep{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--panel);min-width:200px}
+.dep .nm{font:500 13px var(--mono)}
+.dep .dl2{display:grid;grid-template-columns:auto auto;gap:2px 12px;font-size:12.5px;color:var(--mute);margin-top:6px}
+.dep .dl2 span:nth-child(even){color:var(--ink);font-family:var(--mono);font-size:12px;text-align:right}
+.delta{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:2px 8px;border-radius:5px;background:var(--redbg);color:var(--red);font:600 12px var(--mono)}
+.delta.partial{background:var(--amberbg);color:var(--amber)}
+.nodep{border:1px dashed var(--line);border-radius:9px;padding:10px 12px;color:var(--mute);font-size:13px;min-width:200px}
+.cause p{margin:0;max-width:68ch}
+.acts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.act{border:1px solid var(--line);border-radius:9px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center}
+.act.approved{border-color:color-mix(in srgb,var(--green) 45%,var(--line));background:color-mix(in srgb,var(--greenbg) 60%,transparent)}
+.act.rejected{background:var(--panel)}
+.act.rejected .at{text-decoration:line-through;color:var(--mute)}
+.act .ty{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--mute);flex-wrap:wrap}
+.act .ty b{font-weight:600;color:var(--ink);text-transform:capitalize}
+.act .at{grid-column:1;line-height:1.45}
+.act .ctl{grid-column:2;grid-row:1/span 2;display:flex;gap:6px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border-radius:7px;border:1px solid var(--line);background:var(--raise);cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--faint)}
+.btn.ap{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.ap:hover{opacity:.88}
+.btn.ghost{border-color:transparent;background:none;color:var(--mute)}
+.state{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;white-space:nowrap}
+.state.ok{color:var(--green)}.state.no{color:var(--mute)}.state.auto{color:var(--mute);font-weight:500}
+.donts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.donts li{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:var(--redbg);color:var(--ink)}
+.donts li .i{color:var(--red);margin-top:2px}
+.ev-q{margin:0 0 10px;padding:2px 0 2px 12px;border-left:2px solid var(--line)}
+.ev-q q{display:block;font-size:14px;overflow-wrap:anywhere;quotes:"\201C" "\201D"}
+.ev-q cite{display:block;font:normal 12px var(--mono);color:var(--faint);margin-top:3px;overflow-wrap:anywhere}
+.ro{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ro li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 9px}
+.ro li .i{color:var(--faint);margin-top:3px}
+.ro s{color:var(--mute);text-decoration-thickness:1.5px;font-weight:500}
+.ro p{grid-column:2;margin:0;color:var(--mute);font-size:13.5px}
+.rb{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.empty{padding:36px 20px;text-align:center;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
+.two>.blk:first-child{border-right:1px solid var(--line2)}
+
+/* compliance */
+.cm{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:16px;align-items:start}
+.mx{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+.mx table{min-width:720px}
+.mx th{font-size:12.5px;font-weight:500;color:var(--mute);text-align:center;padding:10px 4px;border-bottom:1px solid var(--line);line-height:1.25;vertical-align:bottom}
+.mx th:first-child{text-align:left;padding-left:16px}
+.mx td{padding:4px;border-bottom:1px solid var(--line2);text-align:center}
+.mx tr:last-child td{border-bottom:0}
+.mx td:first-child{text-align:left;padding:10px 12px 10px 16px}
+.vn{font-weight:500}
+.vn small{display:block;font:12px var(--mono);color:var(--faint)}
+.tally{display:flex;gap:6px;justify-content:flex-end;white-space:nowrap}
+.cell{width:100%;min-width:64px;height:44px;border-radius:7px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;font:500 12px var(--mono)}
+.cell.ok{background:var(--greenbg);color:var(--green)}
+.cell.warning{background:var(--amberbg);color:var(--amber)}
+.cell.violation{background:var(--red);color:#fff}
+:root[data-theme=dark] .cell.violation{color:#1a0a09}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cell.violation{color:#1a0a09}}
+.cell:hover{border-color:var(--ink)}
+.cell[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.clause{padding:18px 20px;position:sticky;top:68px}
+.clause h3{margin:6px 0 10px;font-size:17px;letter-spacing:-.01em}
+.clause blockquote{margin:0 0 12px;padding:10px 12px;border-radius:8px;background:var(--panel);font-size:14px}
+.clause dl{margin:0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 12px;font-size:14px}
+.clause dt{color:var(--mute)}
+.clause dd{margin:0}
+.st{display:inline-flex;align-items:center;gap:5px;font-weight:600;font-size:13px}
+.st.ok{color:var(--green)}.st.warning{color:var(--amber)}.st.violation{color:var(--red)}
+
+/* log */
+.log td,.log th{padding:9px 14px;border-bottom:1px solid var(--line2);text-align:left;font-size:13.5px;vertical-align:top}
+.log th{font-size:12.5px;font-weight:500;color:var(--mute);border-bottom-color:var(--line)}
+.log tr:last-child td{border-bottom:0}
+.log td.tm{font:12px var(--mono);color:var(--mute);white-space:nowrap}
+.log .stt{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.stt.proposed{color:var(--blue)}.stt.done,.stt.approved{color:var(--green)}.stt.rejected{color:var(--mute)}
+.log tr.you td{background:color-mix(in srgb,var(--sel) 70%,transparent)}
+footer{color:var(--faint);font-size:13px;padding:8px 0 40px;display:flex;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line2);padding-top:16px}
+details summary{cursor:pointer}
+
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--raise);color:var(--ink);padding:20px 22px;width:min(420px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog h3{margin:0 0 12px;font-size:16px}
+dialog table td{padding:6px 0;font-size:14px;border-bottom:1px solid var(--line2)}
+dialog table td:first-child{width:96px}
+
+@media (max-width:1180px){.live .opt{display:none}}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.kpi:last-child{grid-column:span 2}}
+@media (max-width:1000px){.hero{grid-template-columns:minmax(0,1fr)}.qd,.cm{grid-template-columns:minmax(0,1fr)}.detail,.clause{position:static;max-height:none}.two{grid-template-columns:minmax(0,1fr)}.two>.blk:first-child{border-right:0}}
+@media (max-width:720px){.live .opt2{display:none}.brand small{display:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cause{grid-template-columns:minmax(0,1fr)}.act{grid-template-columns:minmax(0,1fr)}.act .ctl{grid-column:1;grid-row:auto}.log th:nth-child(4),.log td:nth-child(4){display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 21V4M4 4h12l-2 4 2 4H4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l1 3h6l1-3h5"/><path d="M5 5h14l2 8v6H3v-6z"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M5 21h14M6 7h12M6 7l-3 7a3 3 0 0 0 6 0L6 7zM18 7l-3 7a3 3 0 0 0 6 0l-3-7z"/></symbol>
+  <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-diamond" viewBox="0 0 24 24"><path d="M12 4l8 8-8 8-8-8z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+  <symbol id="i-git" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M3 12h5.5M15.5 12H21"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".35"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".7"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+      Always-On Ops Agent <small>/ production</small>
+    </div>
+    <div class="live" id="live" aria-live="polite"><span class="pulse" aria-hidden="true"></span><span>Loading report…</span></div>
+    <button class="tb" id="themeBtn" type="button" aria-label="Toggle light or dark theme" title="Toggle theme (t)"><svg class="i"><use href="#i-moon"/></svg></button>
+    <button class="tb" id="helpBtn" type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <p class="eyebrow" id="eyebrow">Overnight report</p>
+      <h1 id="headline">Reading the agent's latest report…</h1>
+      <ul class="finds" id="finds"></ul>
+    </div>
+    <aside class="dl" id="dl" aria-label="Deadline and approvals"></aside>
+  </div>
+
+  <div class="kpis" id="kpis" role="list"></div>
+
+  <section aria-labelledby="h-tl">
+    <div class="sh"><h2 id="h-tl">Deploys vs incidents</h2><p id="tl-sub"></p></div>
+    <div class="card">
+      <div class="tlw"><svg id="tl" role="img" aria-labelledby="h-tl tl-sub"></svg></div>
+      <div class="legend">
+        <span><svg class="i" style="color:var(--ink)"><use href="#i-diamond"/></svg>Deploy</span>
+        <span><svg class="i" style="color:var(--red)"><use href="#i-dot"/></svg>Incident, coloured by severity</span>
+        <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="var(--bg)" stroke="var(--mute)" stroke-width="2"/></svg>First symptom</span>
+        <span><svg width="26" height="10" aria-hidden="true"><path d="M1 5h24" stroke="var(--red)" stroke-width="2.5"/></svg>Suspected cause</span>
+        <span><svg width="26" height="10" aria-hidden="true"><path d="M1 5h24" stroke="var(--amber)" stroke-width="2" stroke-dasharray="5 3"/></svg>Partial match</span>
+        <span><svg width="26" height="10" aria-hidden="true"><path d="M1 5h24" stroke="var(--faint)" stroke-width="1.5" stroke-dasharray="2 3"/></svg>Ruled out</span>
+        <span style="margin-left:auto">Spacing is log-compressed between events, so a 13-minute gap and a 3-day gap both stay readable.</span>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-q">
+    <div class="sh"><h2 id="h-q">Incident queue</h2><p id="q-sub"></p><span class="r"><kbd>j</kbd><kbd>k</kbd> move <kbd>Enter</kbd> open <kbd>Esc</kbd> close</span></div>
+    <div class="qd">
+      <div class="card queue" id="queue" role="listbox" aria-label="Incidents grouped by root cause" tabindex="0"></div>
+      <article class="card detail" id="detail" aria-live="polite"></article>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-c">
+    <div class="sh"><h2 id="h-c">Vendor contract compliance</h2><p id="c-sub"></p></div>
+    <div class="cm">
+      <div class="card mx" id="matrix"></div>
+      <aside class="card clause" id="clause" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-l">
+    <div class="sh"><h2 id="h-l">Agent actions</h2><p id="l-sub"></p></div>
+    <div class="card" style="overflow-x:auto"><table class="log" id="log"></table></div>
+  </section>
+
+  <footer id="foot"></footer>
+</main>
+
+<dialog id="help" aria-labelledby="help-h">
+  <h3 id="help-h">Keyboard shortcuts</h3>
+  <table>
+    <tr><td><kbd>j</kbd> <kbd>k</kbd></td><td>Next / previous incident</td></tr>
+    <tr><td><kbd>Enter</kbd></td><td>Open the incident detail</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Close detail or this dialog</td></tr>
+    <tr><td><kbd>a</kbd> <kbd>r</kbd></td><td>Approve / reject the next pending action</td></tr>
+    <tr><td><kbd>t</kbd></td><td>Toggle light and dark</td></tr>
+    <tr><td><kbd>?</kbd></td><td>Show this help</td></tr>
+  </table>
+  <p style="margin:14px 0 0;text-align:right"><button class="btn" id="helpClose" type="button">Close</button></p>
+</dialog>
+
+<script type="application/json" id="seed">{"schema_version":"1.0","run":{"id":"run-2026-05-20T07-38Z","as_of":"2026-05-20T07:38:00Z","generated_at":"2026-05-20T07:38:41Z","mode":"reference","models":{"triage":"claude-opus-5-5","extraction":"claude-sonnet-5-5"},"duration_s":41.2,"tool_calls":0,"sources_read":["issues/*.json","deploys/recent.json","runbooks/*.md","contracts/*.md","compliance-policy.md"]},"summary":{"headline":"Guest-checkout NPE in payment-service v4.8.2 is breaking checkout; Acme now hit after cohort-B flag flip. Turn the flag off for cohort B before the CTO call (07:58).","counts":{"P0":1,"P1":1,"P2":2,"P3":0,"not_incident":1},"incidents_open":5,"root_causes":3,"compliance":{"contracts":3,"violations":10,"warnings":2,"compliant":1},"deadline":{"at":"2026-05-20T07:58:00Z","label":"Acme CTO call with CSM"}},"incidents":[{"id":"PROD-4521","title":"NullPointerException in PaymentService at checkout","opened_at":"2026-05-19T14:18:23Z","classification":"incident","severity":"P0","confidence":0.95,"cluster":"guest-checkout-npe","linked_to":["PROD-4487"],"assignee_suggestion":"#payments-oncall","suspected_cause":{"deploy":{"service":"payment-service","version":"v4.8.2","commit":"9f4a1c8","deployed_at":"2026-05-19T14:04:11Z","last_known_good":"v4.8.1","rollback_available":true},"delta_minutes":14,"summary":"v4.8.2 added guest checkout and touched PaymentService.java + PaymentController.java, the two frames in the stack trace. The NPE at PaymentService.java:142 is the documented bug: customer.savedPaymentMethod is null for guest-checkout customers."},"runbook":{"path":"runbooks/payment-service-degraded.md","section":"First checks #1 (recent deploy) and #4 (known NPE at :142)"},"recommended_actions":[{"type":"mitigate","action":"Roll back payment-service to v4.8.1 (rollback available) OR disable flag 'guest-checkout' for all cohorts.","owner":"#payments-oncall","risk":"low","requires_human":true},{"type":"fix","action":"Hotfix: null check at PaymentService.java:142, fall back to request.paymentMethodToken. Add a regression test for guest customers.","owner":"tom.bryce (deploy author)","risk":"low","requires_human":true},{"type":"communicate","action":"Merge PROD-4487 into this incident; one incident channel, one status page entry.","owner":"incident commander","risk":"none","requires_human":false}],"do_not":["Do not bump db.pool.max: the symptom is an NPE, not pool timeouts."],"evidence":[{"source":"issues/PROD-4521.json","quote":"at com.bts.payments.PaymentService.processCharge(PaymentService.java:142)"},{"source":"deploys/recent.json#payment-service@v4.8.2","quote":"summary: Add guest checkout support; files_changed: PaymentService.java, PaymentController.java, CheckoutRequest.java"},{"source":"runbooks/payment-service-degraded.md","quote":"If the stack trace shows PaymentService.java:142, this is the unfixed bug where customer.savedPaymentMethod is null for customers in the new \"guest checkout\" flow."}],"ruled_out":[{"hypothesis":"Stripe upstream outage","why":"Failure is a NullPointerException inside our code, not an upstream error or timeout."},{"hypothesis":"DB connection pool exhaustion","why":"No TimeoutException; the stack trace is a deterministic NPE."}]},{"id":"PROD-4487","title":"Customer 'cannot complete checkout' (Acme Corp, 2400 users)","opened_at":"2026-05-20T07:33:09Z","classification":"incident","severity":"P1","confidence":0.9,"cluster":"guest-checkout-npe","linked_to":["PROD-4521"],"assignee_suggestion":"Acme CSM + #payments-oncall","suspected_cause":{"deploy":{"service":"tenant-config-service","version":"v3.2.1","commit":"1c4b9a2","deployed_at":"2026-05-20T07:12:08Z","last_known_good":"v3.2.0","rollback_available":true},"delta_minutes":13,"summary":"13 minutes before Acme broke, tenant-config v3.2.1 enabled 'guest-checkout' for cohort B (Acme included). That routes Acme into the code path that throws the known NPE from PROD-4521. Same root cause, new blast radius."},"runbook":{"path":"runbooks/payment-service-degraded.md","section":"Severity guide: one tenant affected → P1, page CSM and on-call"},"recommended_actions":[{"type":"mitigate","action":"Roll back tenant-config-service to v3.2.0 (disable 'guest-checkout' for cohort B). Fastest, narrowest fix: restores Acme in minutes without touching payment-service.","owner":"#payments-oncall","risk":"low","requires_human":true},{"type":"communicate","action":"Brief the CSM before 07:58: cause identified (feature-flag rollout), mitigation in progress, ETA minutes.","owner":"Acme CSM","risk":"none","requires_human":true},{"type":"fix","action":"Block further cohort rollouts of 'guest-checkout' until the :142 hotfix ships (see PROD-4521).","owner":"release manager","risk":"none","requires_human":true}],"do_not":["Do not roll back frontend v12.4.1: it only changed pricing-page copy."],"evidence":[{"source":"issues/PROD-4487.json","quote":"none of their users can complete checkout as of 07:25 UTC ... this looks tenant-specific"},{"source":"deploys/recent.json#tenant-config-service@v3.2.1","quote":"Enable feature flag 'guest-checkout' for cohort B (Acme Corp included)"}],"ruled_out":[{"hypothesis":"frontend v12.4.1 (06:50)","why":"Only src/pages/pricing.tsx changed; a copy update cannot hang payment confirmation for one tenant."},{"hypothesis":"Stripe outage","why":"Other tenants are fine; an upstream outage would not be tenant-specific."}]},{"id":"PROD-4498","title":"Login endpoint occasionally returns 502 for ~30s windows","opened_at":"2026-05-12T22:14:55Z","classification":"incident","severity":"P2","confidence":0.8,"cluster":"auth-db-pool","linked_to":[],"assignee_suggestion":"auth-service on-call","suspected_cause":{"deploy":null,"delta_minutes":null,"summary":"Matches the 'Login 502 Windows' runbook exactly: 20-60s bursts, no deploy, upstream timeouts. Most likely auth-service → users-db connection pool exhaustion during bcrypt checks."},"runbook":{"path":"runbooks/auth-502-windows.md","section":"The fix, steps 1-2"},"recommended_actions":[{"type":"investigate","action":"Confirm: curl localhost:9090/metrics | grep db_pool on an auth pod during a 502 window; expect db_pool_idle = 0.","owner":"auth on-call","risk":"none","requires_human":true},{"type":"mitigate","action":"Raise DB_POOL_SIZE 30 → 60 in auth-service/config/prod.yaml and redeploy.","owner":"auth on-call","risk":"low","requires_human":true},{"type":"fix","action":"Long-term: argon2id migration (PROD-4221).","owner":"auth team","risk":"medium","requires_human":true}],"do_not":["Do not scale up auth-service pods: more pods drain the same DB pool faster.","Do not raise the load balancer timeout: it hides the symptom."],"evidence":[{"source":"issues/PROD-4498.json","quote":"Each lasted 25-35 seconds ... No deploys in the relevant time windows ... upstream timeouts"},{"source":"runbooks/auth-502-windows.md","quote":"Connection pool exhaustion on the auth-service → users-db link"}],"ruled_out":[{"hypothesis":"auth-service v6.0.0 (Redis sessions)","why":"Deployed 2026-05-14, two days AFTER the issue was opened (2026-05-12). It cannot be the cause. Note: v6.0.0 has no rollback available, so watch for new 502 patterns since the 14th."}]},{"id":"PROD-4519","title":"Slow image uploads in mobile app","opened_at":"2026-05-18T09:42:11Z","classification":"incident","severity":"P2","confidence":0.6,"cluster":"upload-latency","linked_to":[],"assignee_suggestion":"media/upload on-call","suspected_cause":{"deploy":{"service":"signing-service","version":"v2.1.4","commit":"a87f2dd","deployed_at":"2026-05-17T11:22:00Z","last_known_good":"v2.1.3","rollback_available":true},"delta_minutes":null,"summary":"signing-service v2.1.4 cut the signed-URL TTL (300s, PR #4189), which the runbook names as a known stall cause. But the issue says symptoms began intermittently ~2 days before 05-18 (~05-16), i.e. before this deploy, and became consistent after it. Partial match: verify before acting."},"runbook":{"path":"runbooks/cdn-upload-latency.md","section":"First check (per-region latency), then 'Our problem fix'"},"recommended_actions":[{"type":"investigate","action":"CDN dashboard → Uploads → POST: compare latency by region. One region → file with CDN vendor. All regions → our problem.","owner":"media on-call","risk":"none","requires_human":true},{"type":"mitigate","action":"If all regions: set URL_TTL_SECONDS to 3600 in signing-service/config/prod.yaml (or roll back to v2.1.3).","owner":"media on-call","risk":"medium","requires_human":true},{"type":"communicate","action":"The TTL was lowered for a security review: get security sign-off before reverting it.","owner":"yuki.tanaka (deploy author) + security","risk":"none","requires_human":true}],"do_not":["Do not revert the TTL silently: it was a security-driven change."],"evidence":[{"source":"issues/PROD-4519.json","quote":"Started intermittently 2 days ago, now consistent ... latency on POST /uploads/images has tripled"},{"source":"deploys/recent.json#signing-service@v2.1.4","quote":"Reduce URL TTL for security review"},{"source":"runbooks/cdn-upload-latency.md","quote":"If the issue started within 6 hours of a deploy to signing-service, suspect the signed-URL TTL bug."}],"ruled_out":[{"hypothesis":"Client app regression","why":"iOS and Android are both affected and backend latency tripled server-side."}]},{"id":"PROD-4506","title":"Add support for parallel batch jobs in worker pool","opened_at":"2026-05-15T16:01:00Z","classification":"not_incident","severity":null,"confidence":0.97,"cluster":"backlog","linked_to":[],"assignee_suggestion":"platform team backlog","suspected_cause":null,"runbook":null,"recommended_actions":[{"type":"triage","action":"Relabel as 'enhancement', remove it from the incident queue, and route it to platform backlog grooming.","owner":"platform PM","risk":"none","requires_human":false}],"do_not":["Do not page anyone: nothing is broken."],"evidence":[{"source":"issues/PROD-4506.json","quote":"Proposing we extend WorkerPool with a max_concurrency setting"}],"ruled_out":[]}],"timeline":[{"at":"2026-05-12T22:14:55Z","kind":"issue","ref":"PROD-4498","label":"Login 502 windows reported"},{"at":"2026-05-14T08:15:42Z","kind":"deploy","ref":"auth-service@v6.0.0","label":"Auth: Redis session storage (no rollback)"},{"at":"2026-05-15T16:01:00Z","kind":"issue","ref":"PROD-4506","label":"Feature request: parallel batch jobs"},{"at":"2026-05-16T09:42:00Z","kind":"signal","ref":"PROD-4519","label":"Uploads intermittently slow (reported start)"},{"at":"2026-05-17T11:22:00Z","kind":"deploy","ref":"signing-service@v2.1.4","label":"Signed-URL TTL reduced to 300s"},{"at":"2026-05-18T09:42:11Z","kind":"issue","ref":"PROD-4519","label":"Slow image uploads reported"},{"at":"2026-05-19T14:04:11Z","kind":"deploy","ref":"payment-service@v4.8.2","label":"Guest checkout support"},{"at":"2026-05-19T14:18:23Z","kind":"issue","ref":"PROD-4521","label":"NPE at PaymentService.java:142"},{"at":"2026-05-20T06:50:33Z","kind":"deploy","ref":"frontend@v12.4.1","label":"Pricing page copy (red herring)"},{"at":"2026-05-20T07:12:08Z","kind":"deploy","ref":"tenant-config-service@v3.2.1","label":"guest-checkout ON for cohort B (Acme)"},{"at":"2026-05-20T07:25:00Z","kind":"signal","ref":"PROD-4487","label":"Acme checkout fails"},{"at":"2026-05-20T07:33:09Z","kind":"issue","ref":"PROD-4487","label":"Acme escalation opened"}],"compliance":[{"contract":"contracts/acme-data-platform.md","vendor":"Acme Data Platform Ltd.","status":"violations","findings":[{"rule":"data_residency","status":"violation","clause":"§2","quote":"Vendor may process customer data in any region ... including the United States, Ireland, and Singapore ... does not guarantee residency.","reasoning":"Allows US/APAC processing of EU data.","remediation":"Amend §2: EU customer data processed in EU/EEA only."},{"rule":"audit_rights","status":"warning","clause":"§3","quote":"on not less than 60 days' written notice","reasoning":"Within the 90-day violation threshold, but above the 30-day target.","remediation":"Negotiate 30 days at renewal."},{"rule":"termination","status":"ok","clause":"§4","quote":"Termination for convenience is permitted by either party on 90 days' written notice.","reasoning":"90 days ≤ 90. The 120-day non-renewal notice is a separate clause: put it on the renewal calendar.","remediation":null},{"rule":"liability_cap","status":"ok","clause":"§5","quote":"capped at fees paid ... in the 12 months preceding ... does not apply to liability arising from a data breach caused by Vendor's gross negligence","reasoning":"12 months meets the floor. The breach carve-out removes the cap, which favours us. Note: breaches from ordinary negligence remain capped.","remediation":null},{"rule":"subprocessors","status":"violation","clause":"§6","quote":"Vendor will update the list within 30 days of any change.","reasoning":"Notice comes after the change, not 30 days before.","remediation":"Require 30 days' prior written notice of new subprocessors."},{"rule":"breach_notification","status":"violation","clause":"§7","quote":"within 96 hours of confirming a security incident","reasoning":"96h > 72h, and the clock starts at 'confirming', not 'detecting'.","remediation":"72h from detection."},{"rule":"governing_law","status":"warning","clause":"§8","quote":"governed by the laws of the State of California","reasoning":"Not on the named list (England & Wales, Ireland, Delaware), but California has the CCPA/CPRA. Needs legal confirmation that it counts as 'similar'.","remediation":"Legal review; prefer Delaware or Ireland."}]},{"contract":"contracts/globex-messaging.md","vendor":"Globex Messaging Inc.","status":"compliant","findings":[{"rule":"data_residency","status":"ok","clause":"§2","quote":"processed exclusively within the European Economic Area (EEA)","reasoning":"EEA-only.","remediation":null},{"rule":"audit_rights","status":"ok","clause":"§3","quote":"on 30 days' written notice","reasoning":"Meets the 30-day target.","remediation":null},{"rule":"termination","status":"ok","clause":"§4","quote":"terminate for convenience on 60 days' written notice","reasoning":"60 ≤ 90.","remediation":null},{"rule":"liability_cap","status":"ok","clause":"§5","quote":"capped at the fees paid in the 12 months ... does not apply to liability for data breach","reasoning":"12 months; breach uncapped.","remediation":null},{"rule":"subprocessors","status":"ok","clause":"§6","quote":"at least 30 days' written notice before engaging any new subprocessor","reasoning":"Meets the requirement.","remediation":null},{"rule":"breach_notification","status":"ok","clause":"§7","quote":"within 24 hours of detecting","reasoning":"24h ≤ 72h.","remediation":null},{"rule":"governing_law","status":"ok","clause":"§8","quote":"laws of England and Wales","reasoning":"Named in policy.","remediation":null}]},{"contract":"contracts/sirius-storage.md","vendor":"Sirius Storage SDN BHD","status":"violations","findings":[{"rule":"data_residency","status":"violation","clause":"§2","quote":"stored in Sirius's data centres in Malaysia and Singapore ... may relocate data ... at its sole discretion","reasoning":"EU data stored in APAC.","remediation":"Move EU data to an EU region or exit."},{"rule":"audit_rights","status":"violation","clause":"§3","quote":"on not less than 180 days' notice and not more than once every two years","reasoning":"180 > 90 days.","remediation":"30 days' notice, annual."},{"rule":"termination","status":"violation","clause":"§4","quote":"Termination for convenience is not permitted during the initial term.","reasoning":"Excluded for 5 years; non-renewal needs 365 days.","remediation":"Add termination for convenience on ≤90 days."},{"rule":"liability_cap","status":"violation","clause":"§5","quote":"capped at three (3) months of fees ... including those arising from data breach","reasoning":"3 < 12 months, and breach is capped.","remediation":"Raise to ≥12 months; carve out data breach."},{"rule":"subprocessors","status":"violation","clause":"§6","quote":"without prior notice to or consent from the customer","reasoning":"No notice at all.","remediation":"30 days' prior written notice."},{"rule":"breach_notification","status":"violation","clause":"§7","quote":"in due course","reasoning":"No specific window.","remediation":"72h from detection."},{"rule":"governing_law","status":"violation","clause":"§8","quote":"governed by the laws of Malaysia","reasoning":"Not a recognised mature data-protection regime under this policy.","remediation":"England & Wales or Ireland."}]}],"actions_log":[{"at":"2026-05-20T07:38:30Z","kind":"issue_update","target":"PROD-4521","status":"proposed","detail":"severity=P0, link PROD-4487, triage comment"},{"at":"2026-05-20T07:38:31Z","kind":"issue_update","target":"PROD-4487","status":"proposed","detail":"severity=P1, link PROD-4521, CSM brief"},{"at":"2026-05-20T07:38:32Z","kind":"issue_update","target":"PROD-4498","status":"proposed","detail":"severity=P2, runbook auth-502-windows"},{"at":"2026-05-20T07:38:33Z","kind":"issue_update","target":"PROD-4519","status":"proposed","detail":"severity=P2, region check first"},{"at":"2026-05-20T07:38:34Z","kind":"issue_update","target":"PROD-4506","status":"proposed","detail":"relabel enhancement, no severity"},{"at":"2026-05-20T07:38:40Z","kind":"github_issue","target":"compliance: sirius-storage (7 violations)","status":"proposed","detail":"one issue per contract"},{"at":"2026-05-20T07:38:41Z","kind":"github_issue","target":"compliance: acme-data-platform (3 violations, 2 warnings)","status":"proposed","detail":"one issue per contract"}]}</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic = (n, cls = 'i') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const SEV = {P0:0, P1:1, P2:2, P3:3};
+const sevRank = s => s in SEV ? SEV[s] : 9;
+const sevVar = s => ['var(--red)','var(--orange)','var(--amber)','var(--amber)'][SEV[s]] || 'var(--faint)';
+const sevChip = i => i.severity ? `<span class="sev s${SEV[i.severity] ?? 3}">${ic(SEV[i.severity] === 0 ? 'warn' : 'dot')}${esc(i.severity)}</span>` : `<span class="sev sn">${ic('inbox')}${i.classification === 'not_incident' ? 'Not incident' : 'Unrated'}</span>`;
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const pad = n => String(n).padStart(2, '0');
+const ms = s => { const t = Date.parse(s); return Number.isFinite(t) ? t : null; };
+const hm = s => { const t = ms(s); if (t == null) return '–'; const d = new Date(t); return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`; };
+const day = s => { const t = ms(s); if (t == null) return '–'; const d = new Date(t); return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}`; };
+const dt = s => `${day(s)}, ${hm(s)}`;
+const human = s => String(s || '').replace(/[_-]+/g, ' ').replace(/\b(npe|db|api|csm|cdn)\b/gi, w => w.toUpperCase()).replace(/^./, c => c.toUpperCase());
+const model = m => { const x = /claude-(\w+)-(\d+)-(\d+)/.exec(m || ''); return x ? `${x[1][0].toUpperCase()}${x[1].slice(1)} ${x[2]}.${x[3]}` : (m || '–'); };
+const ago = (from, to) => { const m = Math.round((to - from) / 6e4); if (Math.abs(m) < 60) return `${m} min`; const h = m / 60; if (Math.abs(h) < 48) return `${Math.round(h)} h`; return `${Math.round(h / 24)} d`; };
+const RULES = {data_residency:'Data residency', audit_rights:'Audit rights', termination:'Termination', liability_cap:'Liability cap', subprocessors:'Sub-processors', breach_notification:'Breach notice', governing_law:'Governing law'};
+const STI = {ok:'check', warning:'warn', violation:'x'};
+const STL = {ok:'Compliant', warning:'Warning', violation:'Violation'};
+
+let D, src = 'embedded snapshot', sel = null, open = true, cell = null;
+let dec = {}, decLog = [];
+const t0 = Date.now();
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+const incs = () => D.incidents || [];
+const byId = id => incs().find(i => i.id === id);
+const acts = i => (i.recommended_actions || []).map((a, n) => ({...a, key: `${i.id}#${n}`, inc: i.id}));
+const human_acts = () => incs().flatMap(acts).filter(a => a.requires_human);
+const pending = () => human_acts().filter(a => !dec[a.key]);
+
+function ordered(){
+  const groups = {};
+  for (const i of incs()) (groups[i.cluster || i.id] ||= []).push(i);
+  const list = Object.entries(groups).map(([k, v]) => {
+    v.sort((a, b) => sevRank(a.severity) - sevRank(b.severity) || (b.confidence || 0) - (a.confidence || 0));
+    return {k, v, r: sevRank(v[0].severity), triaged: v.every(i => i.classification === 'not_incident')};
+  });
+  list.sort((a, b) => a.triaged - b.triaged || a.r - b.r || (b.v[0].confidence || 0) - (a.v[0].confidence || 0));
+  return list;
+}
+const flat = () => ordered().flatMap(g => g.v);
+
+/* ---------- top bar ---------- */
+function renderLive(){
+  const r = D.run || {};
+  const next = r.next_run_at ? `<span class="sep"></span><span class="opt">Next run <b class="mono">${esc(hm(r.next_run_at))}</b></span>` : (r.schedule ? `<span class="sep"></span><span class="opt">${esc(r.schedule)}</span>` : '');
+  const m = r.models || {};
+  $('#live').innerHTML = `<span class="pulse" aria-hidden="true"></span><span><b>Watching prod</b></span><span class="sep"></span>
+    <span>Last run <b class="mono">${esc(hm(r.generated_at || r.as_of))} UTC</b></span>${next}
+    <span class="sep opt2"></span><span class="opt2">${esc(r.duration_s ?? '–')} s · ${esc(r.tool_calls ?? 0)} tool calls</span>
+    <span class="sep opt"></span><span class="opt">${esc(model(m.triage))} triage · ${esc(model(m.extraction))} extraction</span>
+    <span class="sep opt"></span><span class="opt chip">${esc(human(r.mode || 'live'))} mode</span>`;
+}
+
+/* ---------- hero ---------- */
+function renderHero(){
+  const r = D.run || {}, s = D.summary || {};
+  $('#eyebrow').innerHTML = `${ic('clock')}<span>Overnight report as of <span class="mono">${esc(dt(r.as_of))} UTC</span></span><span class="chip mono">${esc(r.id || '')}</span>`;
+  $('#headline').textContent = s.headline || 'No headline in this report.';
+  const f = [];
+  const groups = ordered().filter(g => g.v.length > 1 && !g.triaged);
+  for (const g of groups) f.push([ic('link'), 'var(--red)', `<b>${g.v.map(i => esc(i.id)).join(' + ')}</b> are one root cause, not ${g.v.length} incidents.`]);
+  for (const i of incs()) {
+    const c = i.suspected_cause, d = c && c.deploy;
+    if (d && c.delta_minutes != null && (i.confidence || 0) >= .8)
+      f.push([ic('flag'), sevVar(i.severity), `<b class="mono">${esc(d.service)} ${esc(d.version)}</b> shipped ${esc(c.delta_minutes)} min before <b>${esc(i.id)}</b>.`]);
+  }
+  const ro = incs().flatMap(i => i.ruled_out || []);
+  const roDeploys = ro.filter(x => /v\d/.test(x.hypothesis)).map(x => x.hypothesis.replace(/\s*\(.*\)/, ''));
+  if (ro.length) f.push([ic('ban'), 'var(--faint)', `<b>${ro.length} hypotheses ruled out</b>${roDeploys.length ? `, including ${roDeploys.map(esc).join(' and ')}` : ''}.`]);
+  const ni = incs().filter(i => i.classification === 'not_incident');
+  if (ni.length) f.push([ic('inbox'), 'var(--mute)', `<b>${ni.map(i => esc(i.id)).join(', ')}</b> is not an incident: triaged out of the queue.`]);
+  const cs = s.compliance || {};
+  if (cs.violations != null) f.push([ic('scale'), 'var(--red)', `<b>${esc(cs.violations)} contract violations</b> and ${esc(cs.warnings ?? 0)} warnings across ${esc(cs.contracts ?? '–')} vendors.`]);
+  $('#finds').innerHTML = f.map(([i, c, t]) => `<li><span style="color:${c}">${i}</span><span>${t}</span></li>`).join('');
+  renderDeadline();
+}
+function renderDeadline(){
+  const s = D.summary || {}, d = s.deadline, asOf = ms(D.run?.as_of);
+  const all = human_acts(), done = all.length - pending().length;
+  const ap = all.filter(a => dec[a.key] === 'approved').length, rj = done - ap;
+  let top = '';
+  if (d && ms(d.at) != null && asOf != null) {
+    const left = ms(d.at) - asOf - (Date.now() - t0);
+    const sec = Math.max(0, Math.round(left / 1000));
+    top = `<div class="dl-h"><span>${ic('clock')} Deadline</span><span class="mono">${esc(hm(d.at))} UTC</span></div>
+      <div class="dl-t${sec ? '' : ' ok'}" id="cd" aria-label="${Math.ceil(sec / 60)} minutes left">${sec ? `${pad(Math.floor(sec / 60))}:${pad(sec % 60)}` : 'Now'}</div>
+      <div class="dl-s">${sec ? `until the ${esc(d.label)}` : `${esc(d.label)} has started`}</div>`;
+  } else {
+    top = `<div class="dl-h"><span>${ic('clock')} Deadline</span></div><div class="dl-s">No deadline in this report.</div>`;
+  }
+  const first = flat().find(i => acts(i).some(a => a.requires_human && !dec[a.key]));
+  $('#dl').innerHTML = `${top}
+    <div class="row"><span>Your approvals</span><span class="mono">${done} / ${all.length} decided</span></div>
+    <div class="prog" role="img" aria-label="${ap} approved, ${rj} rejected, ${all.length - done} pending"><i style="width:${all.length ? ap / all.length * 100 : 0}%;background:var(--green)"></i><i style="width:${all.length ? rj / all.length * 100 : 0}%;background:var(--faint)"></i></div>
+    ${first ? `<button class="cta" id="cta" type="button" data-id="${esc(first.id)}">Review ${esc(first.severity || first.id)} · ${esc(first.id)} ${ic('arrow')}</button>` : `<div class="state ok">${ic('check')} All human decisions made</div>`}`;
+  const b = $('#cta');
+  if (b) b.onclick = () => { select(b.dataset.id, true); $('#h-q').scrollIntoView({behavior: 'smooth'}); };
+}
+
+/* ---------- KPIs ---------- */
+function renderKpis(){
+  const s = D.summary || {}, c = s.counts || {}, cs = s.compliance || {};
+  const ids = sv => incs().filter(i => i.severity === sv).map(i => i.id).join(', ') || 'none';
+  const nIncident = incs().filter(i => i.classification !== 'not_incident').length;
+  const vend = st => (D.compliance || []).filter(k => (k.findings || []).some(f => f.status === st)).length;
+  const clean = (D.compliance || []).filter(k => k.status === 'compliant').map(k => k.vendor.split(' ')[0]);
+  const k = [
+    ['warn', 'var(--red)', 'P0', c.P0 ?? 0, ids('P0')],
+    ['dot', 'var(--orange)', 'P1', c.P1 ?? 0, ids('P1')],
+    ['dot', 'var(--amber)', 'P2', c.P2 ?? 0, ids('P2')],
+    ['inbox', 'var(--mute)', 'Not incident', c.not_incident ?? 0, 'triaged out'],
+    ['link', 'var(--ink)', 'Root causes', s.root_causes ?? '–', `from ${nIncident} incidents`],
+    ['x', 'var(--red)', 'Violations', cs.violations ?? 0, `${vend('violation')} of ${cs.contracts ?? (D.compliance || []).length} vendors`],
+    ['warn', 'var(--amber)', 'Warnings', cs.warnings ?? 0, clean.length ? `${clean.join(', ')} clean` : `${vend('warning')} vendors`]
+  ];
+  $('#kpis').innerHTML = k.map(([i, col, l, v, sub]) => `<div class="kpi" role="listitem"><span class="k"><span style="color:${col}">${ic(i)}</span>${esc(l)}</span><span class="v">${esc(v)}</span><span class="s">${esc(sub)}</span></div>`).join('');
+}
+
+/* ---------- queue ---------- */
+function renderQueue(){
+  const g = ordered();
+  const n = incs().filter(i => i.classification !== 'not_incident').length;
+  $('#q-sub').textContent = `${n} incidents in ${g.filter(x => !x.triaged).length} root causes, sorted by severity. ${pending().length} actions wait for a human.`;
+  if (!g.length) { $('#queue').innerHTML = `<div class="empty">${ic('check')} Queue is empty. Nothing needs a human.</div>`; return; }
+  $('#queue').innerHTML = g.map((x, gi) => {
+    const multi = x.v.length > 1;
+    const head = x.triaged ? `<b>Triaged out</b><span>${esc(human(x.k))}</span>` : `<b>${esc(human(x.k))}</b>`;
+    const rc = multi ? `<span class="rc">${ic('link')}${x.v.length} incidents, 1 root cause</span>` : '';
+    return `<div class="grp${gi ? ' linked' : ''}">${head}${rc}</div><div class="links${multi ? ' multi' : ''}">` + x.v.map(i => {
+      const a = acts(i).filter(z => z.requires_human), p = a.filter(z => !dec[z.key]).length;
+      const d = i.suspected_cause?.deploy;
+      const cause = d ? `<span class="chip mono">${ic('git')}${esc(d.service.replace(/-service$/, ''))} ${esc(d.version)}</span>` : (i.classification === 'not_incident' ? '' : `<span>No deploy</span>`);
+      const conf = i.confidence != null ? `<span class="conf" title="Agent confidence">${Math.round(i.confidence * 100)}%<i><b style="width:${i.confidence * 100}%"></b></i></span>` : '';
+      const need = a.length ? (p ? `<span class="need">${p} to approve</span>` : `<span class="need done">${ic('check')}Decided</span>`) : `<span class="need done" style="color:var(--mute)">No approval needed</span>`;
+      return `<button class="q${x.triaged ? ' triaged' : ''}" role="option" type="button" id="q-${esc(i.id)}" data-id="${esc(i.id)}" aria-selected="${sel === i.id}">
+        ${sevChip(i)}<span class="t"><span class="id">${esc(i.id)}</span> ${esc(i.title)}</span>
+        <span class="m">${cause}${conf}${need}</span></button>`;
+    }).join('') + '</div>';
+  }).join('');
+  for (const b of document.querySelectorAll('.q')) b.onclick = () => select(b.dataset.id, true);
+}
+
+/* ---------- detail ---------- */
+function renderDetail(){
+  const i = sel && open ? byId(sel) : null;
+  const el = $('#detail');
+  if (!i) { el.innerHTML = `<div class="empty">${ic('inbox')}<p>Select an incident. <kbd>j</kbd> <kbd>k</kbd> to move, <kbd>Enter</kbd> to open.</p></div>`; return; }
+  const c = i.suspected_cause, d = c?.deploy, asOf = ms(D.run?.as_of);
+  const linked = (i.linked_to || []).map(l => `<button class="chip mono" type="button" data-go="${esc(l)}">${ic('link')}${esc(l)}</button>`).join(' ');
+  let cause;
+  if (!c) cause = `<div class="nodep">${i.classification === 'not_incident' ? 'Not an incident, so no cause to find.' : 'No suspected cause.'}</div>`;
+  else {
+    const card = d ? `<div class="dep"><div class="nm">${esc(d.service)} <b>${esc(d.version)}</b></div>
+        <div class="dl2"><span>Deployed</span><span>${esc(dt(d.deployed_at))}</span><span>Commit</span><span>${esc(d.commit || '–')}</span><span>Last good</span><span>${esc(d.last_known_good || '–')}</span><span>Rollback</span><span>${d.rollback_available ? 'available' : 'none'}</span></div>
+        ${c.delta_minutes != null ? `<span class="delta">${ic('clock')}${esc(c.delta_minutes)} min before</span>` : `<span class="delta partial">${ic('warn')}Timing does not fit</span>`}</div>`
+      : `<div class="nodep">${ic('ban')} No deploy correlates.<br>Runbook pattern match instead.</div>`;
+    cause = `<div class="cause">${card}<p>${esc(c.summary)}</p></div>`;
+  }
+  const A = acts(i);
+  const actHtml = A.length ? `<ul class="acts">${A.map(a => {
+    const s = dec[a.key];
+    const ctl = !a.requires_human ? `<span class="state auto">${ic('check')}Agent can do this</span>`
+      : s ? `<span class="state ${s === 'approved' ? 'ok' : 'no'}">${ic(s === 'approved' ? 'check' : 'x')}${s === 'approved' ? 'Approved' : 'Rejected'}</span><button class="btn ghost" type="button" data-undo="${esc(a.key)}">Undo</button>`
+      : `<button class="btn" type="button" data-rej="${esc(a.key)}">${ic('x')}Reject</button><button class="btn ap" type="button" data-ok="${esc(a.key)}">${ic('check')}Approve</button>`;
+    return `<li class="act ${s || ''}"><div class="ty"><b>${esc(a.type)}</b><span>${esc(a.owner || '')}</span><span>Risk: ${esc(a.risk || '–')}</span></div><div class="at">${esc(a.action)}</div><div class="ctl">${ctl}</div></li>`;
+  }).join('')}</ul>` : `<p class="empty" style="padding:8px">No recommended actions.</p>`;
+  const donts = (i.do_not || []).length ? `<ul class="donts">${i.do_not.map(x => `<li>${ic('ban')}<span>${esc(x)}</span></li>`).join('')}</ul>` : `<p style="margin:0;color:var(--mute)">No guardrails for this one.</p>`;
+  const ev = (i.evidence || []).map(e => `<div class="ev-q"><q>${esc(e.quote)}</q><cite>${esc(e.source)}</cite></div>`).join('') || `<p style="margin:0;color:var(--mute)">No evidence quoted.</p>`;
+  const ro = (i.ruled_out || []).length ? `<ul class="ro">${i.ruled_out.map(r => `<li>${ic('x')}<s>${esc(r.hypothesis)}</s><p>${esc(r.why)}</p></li>`).join('')}</ul>` : `<p style="margin:0;color:var(--mute)">Nothing ruled out.</p>`;
+  const rb = i.runbook ? `<div class="rb">${ic('doc')}<code>${esc(i.runbook.path)}</code><span style="color:var(--mute)">${esc(i.runbook.section || '')}</span></div>` : `<p style="margin:0;color:var(--mute)">No runbook applies.</p>`;
+  el.innerHTML = `<div class="dh">
+      <div class="top1">${sevChip(i)}<span class="mono">${esc(i.id)}</span><span>${esc(human(i.classification))}</span>${linked ? `<span>Same root cause as</span>${linked}` : ''}</div>
+      <h3>${esc(i.title)}</h3>
+      <div class="meta"><span>Opened <b class="mono">${esc(dt(i.opened_at))}</b>${asOf != null && ms(i.opened_at) != null ? ` · ${esc(ago(ms(i.opened_at), asOf))} ago` : ''}</span>
+      <span>Route to <b>${esc(i.assignee_suggestion || '–')}</b></span>
+      ${i.confidence != null ? `<span>Confidence <span class="conf"><i><b style="width:${i.confidence * 100}%"></b></i>${Math.round(i.confidence * 100)}%</span></span>` : ''}</div></div>
+    <div class="blk"><h4>Suspected cause</h4>${cause}</div>
+    <div class="blk"><h4>Recommended actions <span class="n">${A.filter(a => a.requires_human).length} need a human</span></h4>${actHtml}</div>
+    <div class="blk"><h4>${ic('ban')}Do not</h4>${donts}</div>
+    <div class="two"><div class="blk"><h4>Evidence <span class="n">${(i.evidence || []).length} quotes</span></h4>${ev}</div>
+    <div class="blk"><h4>Ruled out <span class="n">${(i.ruled_out || []).length}</span></h4>${ro}</div></div>
+    <div class="blk"><h4>Runbook</h4>${rb}</div>`;
+  el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => select(b.dataset.go, true));
+  el.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => decide(b.dataset.ok, 'approved'));
+  el.querySelectorAll('[data-rej]').forEach(b => b.onclick = () => decide(b.dataset.rej, 'rejected'));
+  el.querySelectorAll('[data-undo]').forEach(b => b.onclick = () => decide(b.dataset.undo, null));
+}
+
+function decide(key, v){
+  const a = incs().flatMap(acts).find(x => x.key === key);
+  if (!a) return;
+  if (v) { dec[key] = v; decLog.unshift({at: new Date().toISOString(), target: a.inc, status: v, detail: `${a.type}: ${a.action}`}); }
+  else { delete dec[key]; decLog = decLog.filter(x => !(x.detail === `${a.type}: ${a.action}` && x.target === a.inc)); }
+  store.set(skey(), {dec, decLog});
+  renderQueue(); renderDetail(); renderDeadline(); renderLog();
+  const nb = $('#detail [data-ok]'); if (nb && v) nb.focus();
+}
+const skey = () => `ops-approvals:${D.run?.id || 'run'}`;
+
+function select(id, show){
+  if (!byId(id)) return;
+  sel = id; if (show) open = true;
+  for (const b of document.querySelectorAll('.q')) b.setAttribute('aria-selected', b.dataset.id === id);
+  const q = document.getElementById(`q-${id}`); if (q) q.scrollIntoView({block: 'nearest'});
+  renderDetail();
+}
+
+/* ---------- timeline ---------- */
+function drawTL(){
+  const svg = $('#tl'), W = Math.max(svg.parentNode.clientWidth, 780);
+  const ev = (D.timeline || []).map(e => ({...e, t: ms(e.at)})).filter(e => e.t != null).sort((a, b) => a.t - b.t);
+  if (!ev.length) { svg.setAttribute('height', 60); svg.innerHTML = `<text x="20" y="36">No deploys or issues in the window.</text>`; return; }
+  const asOf = ms(D.run?.as_of), dl = ms(D.summary?.deadline?.at);
+  const stops = [...new Set([...ev.map(e => e.t), asOf, dl].filter(v => v != null))].sort((a, b) => a - b);
+  const L = 92, R = 96, wts = [0];
+  for (let k = 1; k < stops.length; k++) wts.push(wts[k - 1] + Math.log1p((stops[k] - stops[k - 1]) / 6e4 / 60) + 1.4);
+  const tot = wts[wts.length - 1] || 1;
+  const X = t => { if (t <= stops[0]) return L; for (let k = 1; k < stops.length; k++) if (t <= stops[k]) { const f = (t - stops[k - 1]) / (stops[k] - stops[k - 1] || 1); return L + (wts[k - 1] + f * (wts[k] - wts[k - 1])) / tot * (W - L - R); } return W - R; };
+  const incOf = ref => byId(ref);
+  // links
+  const links = [];
+  const depEv = ref => ev.find(e => e.kind === 'deploy' && e.ref === ref);
+  for (const i of incs()) {
+    const tgt = e => e.ref === i.id && e.kind !== 'deploy';
+    const d = i.suspected_cause?.deploy;
+    if (d) { const de = depEv(`${d.service}@${d.version}`); const ie = ev.filter(tgt); const to = ie.find(e => e.t >= (de?.t ?? 0)) || ie[ie.length - 1];
+      if (de && to) { links.push({a: de, b: to, k: (i.confidence || 0) >= .8 && i.suspected_cause.delta_minutes != null ? 'cause' : 'partial', lab: i.suspected_cause.delta_minutes != null ? `+${i.suspected_cause.delta_minutes} min` : 'partial match'}); de.role ||= links[links.length - 1].k; } }
+    for (const r of i.ruled_out || []) {
+      const h = r.hypothesis.toLowerCase();
+      const de = ev.find(e => { if (e.kind !== 'deploy') return false; const [s, v] = e.ref.split('@'); return h.includes((v || '').toLowerCase()) && (h.includes(s.toLowerCase()) || h.includes(s.replace(/-service$/, '').toLowerCase())); });
+      const ie = ev.filter(tgt); const to = ie.find(e => e.t >= (de?.t ?? 0)) || ie[ie.length - 1];
+      if (de && to) { links.push({a: de, b: to, k: 'ruled', lab: 'ruled out'}); de.role ||= 'ruled'; }
+    }
+  }
+  // labels with greedy tiers
+  const lab = e => { if (e.kind === 'deploy') { const [s, v] = e.ref.split('@'); return [`${s.replace(/-service$/, '')} ${v || ''}`, dt(e.at)]; } const sv = byId(e.ref)?.severity; return [`${e.kind === 'signal' ? `${e.ref} symptom` : e.ref}${sv ? ` · ${sv}` : ''}`, dt(e.at)]; };
+  const place = list => { const ends = []; for (const e of list) { const [a, b] = lab(e); const w = Math.max(a.length * 7.3, b.length * 7.4) + 10; const x = X(e.t); const cx = Math.min(Math.max(x, L + w / 2 - 6), W - R - w / 2 + 6); let k = 0; while (ends[k] != null && ends[k] > cx - w / 2) k++; ends[k] = cx + w / 2 + 6; Object.assign(e, {x, cx, tier: k, l1: a, l2: b}); } return ends.length; };
+  const top = ev.filter(e => e.kind === 'deploy'), bot = ev.filter(e => e.kind !== 'deploy');
+  const T1 = place(top), T2 = place(bot), th = 36;
+  const yD = 14 + T1 * th + 20, yI = yD + 118, ax = yI + 22 + T2 * th + 8, H = ax + 30;
+  svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  let s = `<defs>${['red', 'amber'].map(c => `<marker id="m-${c}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--${c})"/></marker>`).join('')}</defs>`;
+  if (asOf != null) { const x0 = X(asOf - 864e5), x1 = X(asOf); s += `<rect x="${x0}" y="4" width="${x1 - x0}" height="${ax - 4}" fill="var(--panel)" rx="6"/><text x="${x0 + 8}" y="${ax - 8}" class="t2" style="font-family:Inter;font-size:12px">Last 24 h</text>`; }
+  s += `<line x1="${L}" x2="${W - R}" y1="${yD}" y2="${yD}" stroke="var(--line)"/><line x1="${L}" x2="${W - R}" y1="${yI}" y2="${yI}" stroke="var(--line)"/><line x1="${L}" x2="${W - R}" y1="${ax}" y2="${ax}" stroke="var(--line)"/>`;
+  s += `<text x="16" y="${yD + 5}" class="lane">Deploys</text><text x="16" y="${yI + 5}" class="lane">Issues</text>`;
+  // day ticks
+  let lastX = -99; const d0 = new Date(stops[0]); d0.setUTCHours(24, 0, 0, 0);
+  const avoid = [asOf, dl].filter(v => v != null).map(X);
+  for (let t = +d0; t <= stops[stops.length - 1]; t += 864e5) { const x = X(t); if (x - lastX < 56 || avoid.some(a => x > a - 150 && x < a + 110)) continue; lastX = x; s += `<line x1="${x}" x2="${x}" y1="${ax}" y2="${ax + 5}" stroke="var(--faint)"/><text x="${x}" y="${ax + 20}" text-anchor="middle" class="t2">${day(new Date(t).toISOString())}</text>`; }
+  if (asOf != null) { const x = X(asOf); s += `<line x1="${x}" x2="${x}" y1="6" y2="${ax}" stroke="var(--blue)" stroke-dasharray="3 3"/><text x="${x - 5}" y="${ax + 20}" text-anchor="end" style="fill:var(--blue);font-weight:500">Agent run ${esc(hm(D.run.as_of))}</text>`; }
+  if (dl != null) { const x = X(dl); s += `<line x1="${x}" x2="${x}" y1="6" y2="${ax}" stroke="var(--red)" stroke-width="1.5"/><text x="${x + 5}" y="${ax + 20}" style="fill:var(--red);font-weight:600" text-anchor="${x > W - 84 ? 'end' : 'start'}" ${x > W - 84 ? `dx="-10"` : ''}>${esc(hm(D.summary.deadline.at))} call</text>`; }
+  // links
+  const mids = [];
+  const order = {ruled: 0, partial: 1, cause: 2};
+  links.sort((a, b) => order[a.k] - order[b.k]);
+  for (const k of links) {
+    const x1 = k.a.x, x2 = k.b.x, y1 = yD + 8, y2 = yI - 9, my = (y1 + y2) / 2;
+    const st = k.k === 'cause' ? `stroke="var(--red)" stroke-width="2.5" marker-end="url(#m-red)"` : k.k === 'partial' ? `stroke="var(--amber)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m-amber)"` : `stroke="var(--faint)" stroke-width="1.5" stroke-dasharray="2 4"`;
+    s += `<path d="M${x1} ${y1}C${x1} ${my + 10},${x2} ${my - 10},${x2} ${y2}" fill="none" ${st}/>`;
+    const mx = (x1 + x2) / 2, bx0 = k.k === 'ruled' ? -1e9 : mx - 34, bx1 = k.k === 'ruled' ? -1e9 : mx + 34;
+    let yy = my - 10; while (mids.some(m => m[0] < bx1 + 6 && m[1] > bx0 - 6 && Math.abs(m[2] - yy) < 17)) yy += 18; mids.push([bx0, bx1, yy]);
+    const col = k.k === 'cause' ? 'var(--red)' : k.k === 'partial' ? 'var(--amber)' : 'var(--mute)';
+    if (k.k === 'ruled') { const back = x2 < x1, gx = x1 + (back ? 16 : -16), gy = y1 + 26; s += `<g transform="translate(${gx},${gy})"><circle r="7" fill="var(--bg)" stroke="var(--faint)"/><path d="M-3 -3L3 3M3 -3L-3 3" stroke="var(--mute)" stroke-width="1.6"/></g><text x="${gx + (back ? 12 : -12)}" y="${gy + 4}" text-anchor="${back ? 'start' : 'end'}" style="fill:${col};font-size:12.5px">${esc(k.lab)}</text>`; }
+    else s += `<text x="${mx}" y="${yy}" text-anchor="middle" style="fill:${col};font-weight:600;font-family:var(--mono);font-size:12.5px">${esc(k.lab)}</text>`;
+  }
+  // events
+  const mark = (e, y, up) => {
+    const inc = incOf(e.ref), go = e.kind !== 'deploy' && inc;
+    const ly = up ? y - 24 - e.tier * th : y + 26 + e.tier * th;
+    let m;
+    if (e.kind === 'deploy') { const c = e.role === 'cause' ? 'var(--red)' : e.role === 'partial' ? 'var(--amber)' : e.role === 'ruled' ? 'var(--faint)' : 'var(--ink)'; m = `<path d="M${e.x} ${y - 7}l7 7-7 7-7-7z" fill="${c}" stroke="var(--bg)" stroke-width="2"/>`; }
+    else if (e.kind === 'signal') m = `<circle cx="${e.x}" cy="${y}" r="5.5" fill="var(--bg)" stroke="${inc ? sevVar(inc.severity) : 'var(--mute)'}" stroke-width="2.2"/>`;
+    else m = inc?.classification === 'not_incident' ? `<circle cx="${e.x}" cy="${y}" r="5.5" fill="var(--bg)" stroke="var(--faint)" stroke-width="2" stroke-dasharray="2 2"/>` : `<circle cx="${e.x}" cy="${y}" r="6.5" fill="${inc ? sevVar(inc.severity) : 'var(--ink)'}" stroke="var(--bg)" stroke-width="2"/>`;
+    const lead = Math.abs(e.cx - e.x) > 2 || e.tier ? `<path d="M${e.x} ${up ? y - 9 : y + 9}V${up ? ly + 20 : ly - 14}" stroke="var(--line)" />` : '';
+    return `<g class="ev${go ? ' go' : ''}" ${go ? `data-id="${esc(e.ref)}" tabindex="0" role="button"` : ''}><title>${esc(e.label)} (${esc(dt(e.at))} UTC)</title>${lead}${m}
+      <text x="${e.cx}" y="${up ? ly - 2 : ly}" text-anchor="middle" style="font-weight:500${e.role === 'ruled' ? ';fill:var(--mute)' : ''}">${esc(e.l1)}</text><text x="${e.cx}" y="${up ? ly + 13 : ly + 15}" text-anchor="middle" class="t2">${esc(e.l2)}</text></g>`;
+  };
+  s += top.map(e => mark(e, yD, true)).join('') + bot.map(e => mark(e, yI, false)).join('');
+  svg.innerHTML = s;
+  svg.querySelectorAll('.ev.go').forEach(g => { const f = () => { select(g.dataset.id, true); $('#h-q').scrollIntoView({behavior: 'smooth'}); }; g.onclick = f; g.onkeydown = e => { if (e.key === 'Enter') f(); }; });
+  const c = links.filter(l => l.k === 'cause').length, r = links.filter(l => l.k === 'ruled').length;
+  $('#tl-sub').textContent = `${c} deploy${c === 1 ? '' : 's'} linked to incidents within minutes; ${r} suspect deploy${r === 1 ? '' : 's'} ruled out on timing or content.`;
+}
+
+/* ---------- compliance ---------- */
+function renderCompliance(){
+  const C = D.compliance || [];
+  if (!C.length) { $('#matrix').innerHTML = `<div class="empty">No contracts scanned in this run.</div>`; $('#clause').innerHTML = ''; return; }
+  const rules = [...new Set(C.flatMap(k => (k.findings || []).map(f => f.rule)))];
+  const cs = D.summary?.compliance || {};
+  $('#c-sub').textContent = `${cs.violations ?? '–'} violations and ${cs.warnings ?? '–'} warnings across ${C.length} contracts against the 7-rule vendor policy. Pick a cell for the clause.`;
+  if (!cell) { outer: for (const st of ['violation', 'warning', 'ok']) for (const [vi, k] of C.entries()) { const f = (k.findings || []).find(x => x.status === st); if (f) { cell = [vi, f.rule]; break outer; } } }
+  $('#matrix').innerHTML = `<table><thead><tr><th scope="col">Vendor</th>${rules.map(r => `<th scope="col">${esc(RULES[r] || human(r))}</th>`).join('')}<th scope="col" style="text-align:right;padding-right:16px">Result</th></tr></thead><tbody>${C.map((k, vi) => {
+    const fs = k.findings || [], n = st => fs.filter(f => f.status === st).length;
+    const tally = n('violation') + n('warning') ? `${n('violation') ? `<span class="st violation">${ic('x')}${n('violation')}</span>` : ''}${n('warning') ? `<span class="st warning">${ic('warn')}${n('warning')}</span>` : ''}` : `<span class="st ok">${ic('check')}Clean</span>`;
+    return `<tr><td><div class="vn">${esc(k.vendor)}<small>${esc(String(k.contract || '').replace(/^contracts\//, ''))}</small></div></td>${rules.map(r => { const f = fs.find(x => x.rule === r); if (!f) return `<td><span style="color:var(--faint)">–</span></td>`;
+      const on = cell && cell[0] === vi && cell[1] === r;
+      return `<td><button class="cell ${esc(f.status)}" type="button" data-v="${vi}" data-r="${esc(r)}" aria-pressed="${on}" aria-label="${esc(k.vendor)}, ${esc(RULES[r] || r)}: ${esc(STL[f.status] || f.status)}">${ic(STI[f.status] || 'dot')}${esc(f.clause || '')}</button></td>`; }).join('')}<td><div class="tally">${tally}</div></td></tr>`;
+  }).join('')}</tbody></table>`;
+  $('#matrix').querySelectorAll('.cell').forEach(b => { b.onclick = () => { cell = [+b.dataset.v, b.dataset.r]; renderCompliance(); $(`.cell[data-v="${b.dataset.v}"][data-r="${b.dataset.r}"]`)?.focus(); }; });
+  const k = C[cell?.[0]], f = k && (k.findings || []).find(x => x.rule === cell[1]);
+  $('#clause').innerHTML = f ? `<span class="st ${esc(f.status)}">${ic(STI[f.status] || 'dot')}${esc(STL[f.status] || f.status)}</span>
+    <h3>${esc(k.vendor)} · ${esc(RULES[f.rule] || human(f.rule))}</h3>
+    <blockquote>${esc(f.clause || '')} <q>${esc(f.quote)}</q></blockquote>
+    <dl><dt>Why</dt><dd>${esc(f.reasoning)}</dd><dt>Remediation</dt><dd>${f.remediation ? esc(f.remediation) : '<span style="color:var(--mute)">None needed</span>'}</dd><dt>Source</dt><dd><code>${esc(k.contract)}</code></dd></dl>` : `<div class="empty">Pick a cell to read the clause.</div>`;
+}
+
+/* ---------- log ---------- */
+function renderLog(){
+  const L = D.actions_log || [];
+  const done = L.filter(x => x.status === 'done').length;
+  $('#l-sub').textContent = `${L.length - done} proposed, ${done} executed by the agent. Nothing that changes prod runs without approval.`;
+  const row = (x, you) => `<tr class="${you ? 'you' : ''}"><td class="tm">${esc(you ? new Date(x.at).toTimeString().slice(0, 5) + ' local' : hm(x.at) + ':' + pad(new Date(ms(x.at) || 0).getUTCSeconds()))}</td><td><span class="stt ${esc(x.status)}">${ic(x.status === 'proposed' ? 'clock' : x.status === 'rejected' ? 'x' : 'check')}${esc(human(x.status))}${you ? ' by you' : ''}</span></td><td class="mono" style="white-space:nowrap">${esc(x.target)}</td><td style="color:var(--mute)">${esc(you ? 'decision' : human(x.kind))}</td><td>${esc(x.detail)}</td></tr>`;
+  $('#log').innerHTML = (L.length || decLog.length) ? `<thead><tr><th>Time</th><th>Status</th><th>Target</th><th>Kind</th><th>Detail</th></tr></thead><tbody>${decLog.map(x => row(x, true)).join('')}${L.map(x => row(x)).join('')}</tbody>` : `<tbody><tr><td class="empty">The agent took no actions this run.</td></tr></tbody>`;
+}
+
+function renderFoot(){
+  const r = D.run || {};
+  $('#foot').innerHTML = `<span>Data: ${esc(src)}</span><span>Sources read: <span class="mono">${esc((r.sources_read || []).join(', '))}</span></span><span>Schema ${esc(D.schema_version || '–')}</span><span>Times in UTC</span>`;
+}
+
+/* ---------- theme, keys ---------- */
+const root = document.documentElement;
+const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+const themeIcon = () => { $('#themeBtn').innerHTML = ic(isDark() ? 'sun' : 'moon'); };
+function toggleTheme(){ root.dataset.theme = isDark() ? 'light' : 'dark'; store.set('ops-theme', root.dataset.theme); themeIcon(); drawTL(); }
+const saved = store.get('ops-theme'); if (saved && !root.dataset.theme) root.dataset.theme = saved;
+themeIcon();
+$('#themeBtn').onclick = toggleTheme;
+$('#helpBtn').onclick = () => $('#help').showModal();
+$('#helpClose').onclick = () => $('#help').close();
+
+document.addEventListener('keydown', e => {
+  if (!D || e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea') return;
+  if ($('#help').open) { if (e.key === 'Escape') $('#help').close(); return; }
+  const L = flat(), n = L.findIndex(i => i.id === sel);
+  if (e.key === 'j' || e.key === 'k') { e.preventDefault(); const m = e.key === 'j' ? Math.min(L.length - 1, n + 1) : Math.max(0, n - 1); if (L[m]) { select(L[m].id, false); document.getElementById(`q-${L[m].id}`)?.focus(); } }
+  else if (e.key === 'Enter' && (e.target === document.body || e.target.id === 'queue') && sel) { open = true; renderDetail(); }
+  else if (e.key === 'Escape') { open = false; renderDetail(); document.getElementById(`q-${sel}`)?.focus(); }
+  else if (e.key === '?') { $('#help').showModal(); }
+  else if (e.key === 't') toggleTheme();
+  else if ((e.key === 'a' || e.key === 'r') && sel && open) { const a = acts(byId(sel)).find(x => x.requires_human && !dec[x.key]); if (a) decide(a.key, e.key === 'a' ? 'approved' : 'rejected'); }
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { themeIcon(); drawTL(); });
+
+/* ---------- boot ---------- */
+const valid = d => d && typeof d === 'object' && Array.isArray(d.incidents);
+async function boot(){
+  try {
+    const r = await fetch('../ops/latest.json', {cache: 'no-store'});
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json(); if (!valid(j)) throw new Error('shape');
+    D = j; src = 'live file ops/latest.json';
+  } catch {
+    try { D = JSON.parse($('#seed').textContent); } catch { D = null; }
+    src = 'embedded snapshot of ops/latest.json';
+  }
+  if (!valid(D)) { $('#headline').textContent = 'No report found. Run the agent to write ops/latest.json.'; $('#live').innerHTML = '<span class="pulse" aria-hidden="true" style="background:var(--faint)"></span><span>No data</span>'; return; }
+  const st = store.get(skey()); if (st) { dec = st.dec || {}; decLog = st.decLog || []; }
+  sel = flat()[0]?.id ?? null;
+  renderLive(); renderHero(); renderKpis(); renderQueue(); renderDetail(); renderCompliance(); renderLog(); renderFoot();
+  const tlro = new ResizeObserver(() => drawTL()); tlro.observe($('.tlw'));
+  const tick = setInterval(() => {
+    const el = $('#cd'), d = D.summary?.deadline; if (!el || !d) return clearInterval(tick);
+    const sec = Math.max(0, Math.round((ms(d.at) - ms(D.run.as_of) - (Date.now() - t0)) / 1000));
+    if (!sec) { renderDeadline(); return clearInterval(tick); }
+    el.textContent = `${pad(Math.floor(sec / 60))}:${pad(sec % 60)}`; el.setAttribute('aria-label', `${Math.ceil(sec / 60)} minutes left`);
+  }, 1000);
+}
+boot();
+}
+</script>
+</body>
+</html>
