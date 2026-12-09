@@ -67,7 +67,7 @@ const eyeM=M(0x00E5FF,2);const eyes=[];
 for(const x of[-.22,.22]){const e=new THREE.Mesh(new THREE.SphereGeometry(.11,16,12),eyeM);e.position.set(x,.3,.98);bot.add(e);eyes.push(e)}
 const ant=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.5),M(0xB0B8E0));ant.position.y=1.15;bot.add(ant);
 const bulb=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),M(0xFF3D7F,2));bulb.position.y=1.45;bot.add(bulb);
-const arms=[];for(const x of[-1,1]){const a=new THREE.Mesh(new THREE.CapsuleGeometry?new THREE.CapsuleGeometry(.12,.5,4,8):new THREE.CylinderGeometry(.12,.12,.7),M(0xB0B8E0));a.position.set(x*.95,-.1,0);a.rotation.z=x*.5;bot.add(a);arms.push(a)}
+const arms=[];for(const x of[-1,1]){const a=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.7,12),M(0xB0B8E0));a.position.set(x*.95,-.1,0);a.rotation.z=x*.5;bot.add(a);arms.push(a)}
 const jet=new THREE.Mesh(new THREE.ConeGeometry(.3,.6,16),M(0xFFD23F,2.5));jet.rotation.x=Math.PI;jet.position.y=-1.2;bot.add(jet);
 const shadowDisc=new THREE.Mesh(new THREE.CircleGeometry(.9,24),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.35}));shadowDisc.rotation.x=-Math.PI/2;shadowDisc.position.y=.02;S.add(shadowDisc);
 bot.position.set(0,2.2,8);const botT=new THREE.Vector3(0,2.2,8);
@@ -94,7 +94,7 @@ const crates={};
 const docs={};
 [['acme','Contrat Acme',-5],['globex','Contrat Globex',0],['sirius','Contrat Sirius',5]].forEach(([k,n,x])=>{
   const m=new THREE.Mesh(new THREE.BoxGeometry(1.4,1.8,.12),M(0xF4F1E6,.1));m.position.set(x,-3,1);m.castShadow=true;S.add(m);
-  docs[k]={m,l:label(m,n,'',1.4),y:-3};
+  docs[k]={m,l:label(m,n,'',1.4),y:-3};docs[k].l.d.style.opacity=0;
 });
 // ---- beams
 const beams=[];
@@ -124,7 +124,7 @@ const steps=[
  {cap:'PROD-4498 : le suspect est innocent.',sub:'auth v6.0.0 a été déployé APRÈS le début du problème. Impossible que ce soit lui.',do(){goto(0,2.6,3.4);setTimeout(()=>{grab('4498');goto(0,4.6,-2.6)},900);camT.set(0,6,10);lookT.set(0,2,-2);setTimeout(()=>{setTower('auth',0x3DFF9A,'ok');stamp(towers.auth.g,'INNOCENT',4.6)},2000)}},
  {cap:'PROD-4519 : « je suis sûr à 55 % ».',sub:'Opsy dit quand il doute : vérifier région par région avant de toucher à quoi que ce soit.',do(){drop();goto(3.5,2.6,3.6);camT.set(3,5,10);lookT.set(3.5,1.5,2);setTimeout(()=>{setCrate('4519',0xFFD23F,'');stamp(crates['4519'].m,'55 % SÛR')},900)}},
  {cap:'PROD-4506 ? Pas une panne !',sub:'C’est une demande de fonctionnalité. Hop, au backlog. Personne n’est réveillé pour ça.',do(){goto(6.2,1.6,3.6);camT.set(5,5,10);lookT.set(6,1,2);setTimeout(()=>{crates['4506'].fly=new THREE.Vector3(18,9,-12)},800)}},
- {cap:'Et maintenant, les contrats.',sub:'Claude Sonnet lit chaque contrat face aux 7 règles de la politique.',do(){Object.values(docs).forEach(d=>d.y=1.6);Object.values(crates).forEach(c=>{if(!c.fly)c.m.position.y=-3});Object.values(crates).forEach(c=>c.l.d.style.opacity=0);clearBeams();goto(0,3.6,4.5);camT.set(0,5,12);lookT.set(0,1.5,1)}},
+ {cap:'Et maintenant, les contrats.',sub:'Claude Sonnet lit chaque contrat face aux 7 règles de la politique.',do(){Object.values(docs).forEach(d=>{d.y=1.6;d.l.d.style.opacity=1});Object.values(crates).forEach(c=>{if(!c.fly)c.m.position.y=-3});Object.values(crates).forEach(c=>c.l.d.style.opacity=0);clearBeams();goto(0,3.6,4.5);camT.set(0,5,12);lookT.set(0,1.5,1)}},
  {cap:'TAMPON ! TAMPON ! TAMPON !',sub:'Sirius : 6 violations. Acme : 3. Globex : conforme. Chaque violation citée mot pour mot.',do(){
    const seq=[['sirius',5,'6 VIOLATIONS',0xFF3D7F],['acme',-5,'3 VIOLATIONS',0xFF3D7F],['globex',0,'CONFORME ✓',0x3DFF9A]];
    seq.forEach(([k,x,t,c],i)=>setTimeout(()=>{goto(x,3.4,2.4);setTimeout(()=>{docs[k].m.material.emissive.set(c);docs[k].m.material.emissiveIntensity=.5;stamp(docs[k].m,t)},500)},i*1100))}},
