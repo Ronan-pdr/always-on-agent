@@ -12,6 +12,7 @@ An autonomous ops agent that runs unattended as **Claude Code Routines** on this
 Agent operating rules (evidence, deploy correlation, no irreversible actions, idempotency) live in [`CLAUDE.md`](CLAUDE.md).
 
 ### 🎬 Demo & team
+- **🎥 2-minute demo film**: [`demo/film/dist/always-on-film.mp4`](demo/film/dist/always-on-film.mp4) (sources and how to rebuild: [`demo/film/`](demo/film/README.md))
 - **Demo plan** (the target everyone builds toward): [`docs/demo-plan.md`](docs/demo-plan.md)
 - **Working on this repo** (agents and humans): [`AGENTS.md`](AGENTS.md) → pick an issue from the pinned [roadmap #24](https://github.com/Ronan-pdr/always-on-agent/issues/24)
 - **All docs**: [`docs/`](docs/README.md)
