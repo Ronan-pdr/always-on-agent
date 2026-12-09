@@ -1,11 +1,11 @@
-# On-call briefing · 2026-05-20 07:34 UTC
+# On-call briefing · 2026-05-20 07:38 UTC
 
 > P0 PROD-4521: NullPointerException in PaymentService at checkout (payment-service v4.8.2); same root cause now hits PROD-4487 (tenant-config-service v3.2.1). Before 07:58 UTC: roll back tenant-config-service to v3.2.0.
 
 **Deadline:** 07:58 UTC, Acme's CTO is on a call with our CSM
 **Open:** P0 1, P1 1, P2 2, not_incident 1 · **Root causes:** 3 · **Compliance:** 10 violations, 2 warnings
-**Since last run:** first run (baseline)
-<sub>run `run-2026-12-09T13-44-43Z` · mode `heuristic` · 0 tool calls · 0.0s</sub>
+**Since last run:** no changes
+<sub>run `run-2026-12-09T13-45-26Z` · mode `heuristic` · 0 tool calls · 0.0s</sub>
 
 ## Incidents
 

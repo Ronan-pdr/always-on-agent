@@ -2,7 +2,7 @@
   "report": "/Users/f.bentaleb/Anthropic/Hackathon/always-on-agent/ops/latest.json",
   "run_id": "run-2026-05-20T07-38Z",
   "mode": "reference",
-  "evaluated_at": "2026-12-09T13:44:43Z",
+  "evaluated_at": "2026-12-09T13:45:30Z",
   "passed": 14,
   "total": 14,
   "score": 1.0,

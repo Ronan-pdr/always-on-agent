@@ -23,6 +23,7 @@
 
 ## Phases
 - [x] P0 branch + schema + reference report
-- [ ] P1 agent (python) + evals + routine prompt  (sub-agent A)
+- [x] P1 agent (python) + evals + routine prompt — evals 14/14 on reference and heuristic; LLM path untested (no ANTHROPIC_API_KEY)
 - [x] P2 dashboard UI (sub-agent B) — published: https://claude.ai/artifact/74RgL2gQvxM944SqqSZC68 (slug 3111458c-3e87-404e-b364-56cc4662fec5, republish from dashboard/dist/index.html)
-- [ ] P3 integrate: run agent → latest.json → dashboard; publish artifact; README/pitch
+- [x] P3 integrated (schedule/next_run_at in run), dashboard republished, PITCH.md + README
+- [ ] P4 optional: live LLM run with a key (`--promote`), schedule the routine (/schedule), open PR, rehearse demo

@@ -133,6 +133,8 @@ class Run(Model):
     sources_read: list[str]
     changes: Changes | None = None
     degraded: list[str] = []
+    schedule: str | None = None
+    next_run_at: str | None = None
 
 
 class Deadline(Model):

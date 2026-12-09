@@ -72,6 +72,7 @@ def run(root: Path, *, use_llm: bool = True, act: bool = False, gh: bool = False
                        else {"triage": "heuristic", "extraction": "heuristic"}),
             "duration_s": 0.0, "tool_calls": tool_calls, "sources_read": SOURCES,
             "changes": changes, "degraded": degraded,
+            "schedule": "every 15 min", "next_run_at": iso(now + timedelta(minutes=15)),
         },
         "summary": R.summary(repo, incidents, reviews, headline),
         "incidents": incidents,
