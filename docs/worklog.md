@@ -52,3 +52,6 @@ Append-only. One line (or short block) per change: date, who, what, why, link.
 
 ### Live incident injector (Antigravity, #26)
 - Added `scripts/inject_incident.py` (`p0-eu-outage`, `contract-change`, `p2-noise`), `scripts/scenarios/demo-initech-crm.md`, and `tests/expected/demo-scenarios.json`. All demo artifacts carry `DEMO-`/`demo-` prefixes and `demo` label.
+
+### Demo reset script (Antigravity, #25)
+- Added `scripts/demo_reset.sh` (idempotent reset to `demo-baseline` tag via PR + closes `demo`/`DEMO-`/`Initech CRM` issues) and created the `demo-baseline` tag on `origin/main`.
