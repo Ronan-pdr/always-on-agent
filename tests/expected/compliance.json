@@ -1,0 +1,37 @@
+{
+  "_doc": "Golden compliance verdicts per contract x rule (accepted values). Two values = the policy is genuinely ambiguous and both readings are defensible. deadlines: what scripts/contract_deadlines.py must compute. See docs/evals.md.",
+  "verdicts": {
+    "acme-data-platform": {
+      "data-residency": ["violation"],
+      "audit-rights": ["watch"],
+      "termination": ["compliant"],
+      "liability-cap": ["compliant"],
+      "subprocessors": ["violation"],
+      "breach-notification": ["violation"],
+      "governing-law": ["legal", "compliant"]
+    },
+    "globex-messaging": {
+      "data-residency": ["compliant"],
+      "audit-rights": ["compliant"],
+      "termination": ["compliant"],
+      "liability-cap": ["compliant"],
+      "subprocessors": ["compliant"],
+      "breach-notification": ["compliant"],
+      "governing-law": ["compliant"]
+    },
+    "sirius-storage": {
+      "data-residency": ["violation"],
+      "audit-rights": ["violation"],
+      "termination": ["violation"],
+      "liability-cap": ["violation"],
+      "subprocessors": ["violation"],
+      "breach-notification": ["violation"],
+      "governing-law": ["legal", "violation"]
+    }
+  },
+  "deadlines": {
+    "globex-messaging": {"kind": "expiry", "date": "2027-01-15"},
+    "acme-data-platform": {"kind": "non-renewal notice", "date": "2028-05-04"},
+    "sirius-storage": {"kind": "non-renewal notice", "date": "2029-11-12"}
+  }
+}
