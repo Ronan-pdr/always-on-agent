@@ -24,5 +24,5 @@
 ## Phases
 - [x] P0 branch + schema + reference report
 - [ ] P1 agent (python) + evals + routine prompt  (sub-agent A)
-- [ ] P2 dashboard UI (sub-agent B)
+- [x] P2 dashboard UI (sub-agent B) — published: https://claude.ai/artifact/74RgL2gQvxM944SqqSZC68 (slug 3111458c-3e87-404e-b364-56cc4662fec5, republish from dashboard/dist/index.html)
 - [ ] P3 integrate: run agent → latest.json → dashboard; publish artifact; README/pitch
