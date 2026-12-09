@@ -1,0 +1,12 @@
+<section id="cause" data-transition="fade">
+<p class="crumb">Ce qu’il trouve · la vraie cause</p>
+<h2>Deux tickets, une seule cause</h2>
+<div class="chains">
+<div class="chain rise"><div class="node"><p class="k">Déploiement · 19 mai 14:04</p><p class="v">payment-service v4.8.2 « guest checkout »</p></div><div class="link"><span class="lbl">+14 min</span><x-shape kind="arrow-right" style="background:#00A4E3"></x-shape></div><div class="node hit"><p class="k">PROD-4521</p><p class="v">Crash ligne 142 au paiement</p></div></div>
+<div class="chain rise d1"><div class="node"><p class="k">Feature flag · 20 mai 07:12</p><p class="v">guest-checkout activé pour Acme</p></div><div class="link"><span class="lbl">+13 min</span><x-shape kind="arrow-right" style="background:#00A4E3"></x-shape></div><div class="node hit"><p class="k">PROD-4487</p><p class="v">Acme ne peut plus payer</p></div></div>
+<div class="chain rise d2"><div class="node off"><p class="k">Déploiement · 20 mai 06:50</p><p class="v">frontend v12.4.1</p></div><div class="link"><span class="lbl off">écarté</span><x-shape kind="arrow-right" style="background:#C9CCCF"></x-shape></div><div class="node off"><p class="k">Fausse piste</p><p class="v">Ne touche que le texte de la page tarifs</p></div></div>
+</div>
+<p class="callout rise d3">Action proposée : <b>désactiver le flag pour Acme</b>. Client rétabli en quelques minutes, avant l’appel. Puis corriger la ligne 142.</p>
+<div class="foot"><span>Architectes des grandes transformations</span><span class="brand">onepoint<span class="blue">.</span> · 4</span></div>
+<aside>C’est le cœur de la démo. Un humain aurait traité ces deux tickets séparément. L’agent voit que c’est le même bug : le nouveau parcours guest checkout plante ligne 142. Hier il touchait quelques clients ; ce matin, un feature flag l’a activé pour Acme, 13 minutes avant la panne. Le déploiement frontend de 06:50, le suspect « récent », est écarté : il ne change que du texte.</aside>
+</section>
