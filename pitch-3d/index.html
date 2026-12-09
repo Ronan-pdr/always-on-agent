@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opsy, l’agent qui ne dort jamais</title>
+<meta name="claude:search" content="Une scène 3D animée et ludique où un petit robot agent ops enquête sur des incidents de production : il attrape les tickets, les relie aux déploiements coupables, écarte les fausses pistes et tamponne les contrats fournisseurs. Pitch interactif façon jeu vidéo avec lecture, pause et confettis.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800&display=swap">
+<style>
+/* VOICE: arcade, joyeux, nerveux. IDEA: un jeu vidéo où l'agent est un perso. PICTURE: scène 3D plein écran.
+   COLOUR: nuit bleu profond, néon cyan #00E5FF, rose #FF3D7F, jaune #FFD23F. TYPE: Bungee + Nunito. LAYOUT: scène plein écran, sous-titre géant en bas. */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#070B1F;color:#fff;font:600 17px/1.4 Nunito,system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#labels{position:fixed;inset:0;pointer-events:none}
+.lb{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:800 13px/1 Nunito,sans-serif;padding:5px 9px;border-radius:8px;background:rgba(7,11,31,.8);border:1.5px solid #00E5FF;color:#fff;transition:opacity .3s}
+.lb.inc{border-color:#FF3D7F}.lb.ok{border-color:#3DFF9A;color:#3DFF9A}.lb.off{border-color:#7A80A0;color:#9AA0C0;text-decoration:line-through}
+.lb.big{font:400 22px/1 Bungee,sans-serif;background:#FFD23F;color:#111;border:0;padding:8px 14px;transform:translate(-50%,-50%) rotate(-4deg)}
+#top{position:fixed;left:20px;top:16px;right:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#logo{font:400 26px/1 Bungee,sans-serif;color:#00E5FF;text-shadow:0 0 18px #00E5FF88}
+#logo span{color:#FF3D7F}
+#clock{font:400 20px/1 Bungee,sans-serif;color:#FFD23F}
+#cap{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);width:min(980px,92vw);text-align:center;font:400 clamp(22px,3.4vw,40px)/1.15 Bungee,sans-serif;text-shadow:0 4px 0 #000,0 0 24px #000;text-wrap:balance}
+#sub{position:fixed;left:50%;bottom:58px;transform:translateX(-50%);width:min(900px,92vw);text-align:center;font-size:18px;color:#B9C2FF}
+#bar{position:fixed;left:0;bottom:0;height:6px;background:linear-gradient(90deg,#00E5FF,#FF3D7F);width:0;transition:width .4s}
+#ctl{position:fixed;right:20px;bottom:18px;display:flex;gap:8px}
+button{font:400 15px/1 Bungee,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:#00E5FF;color:#071;cursor:pointer;color:#07102A}
+button.alt{background:#232A55;color:#fff}
+button:focus-visible{outline:3px solid #FFD23F;outline-offset:2px}
+#approve{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;font-size:28px;padding:0 34px;min-height:76px;background:#3DFF9A;box-shadow:0 0 40px #3DFF9A88;transition:.35s cubic-bezier(.3,1.6,.5,1)}
+#approve.on{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+.cf{position:fixed;width:12px;height:18px;top:-20px;border-radius:3px;pointer-events:none}
+@media(max-width:600px){#cap{bottom:120px}#sub{bottom:80px;font-size:15px}#ctl{left:20px;right:20px;justify-content:center}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Scène 3D : le robot Opsy enquête sur les incidents"></canvas>
+<div id="labels"></div>
+<div id="top"><div id="logo">OPSY<span>.</span> l’agent qui ne dort jamais</div><div id="clock">07:34 · CTO dans 24 min</div></div>
+<div id="cap">Appuie sur Play</div>
+<div id="sub">Un agent IA surveille la prod pendant que tout le monde dort.</div>
+<button id="approve" type="button">Approuver le fix ✓</button>
+<div id="ctl"><button id="prev" class="alt" type="button" aria-label="Étape précédente">◀</button><button id="play" type="button">▶ Play</button><button id="next" class="alt" type="button" aria-label="Étape suivante">▶▶</button></div>
+<div id="bar"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const cv=$('#c'), R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;
+const S=new THREE.Scene();S.background=new THREE.Color(0x070B1F);S.fog=new THREE.Fog(0x070B1F,22,48);
+const cam=new THREE.PerspectiveCamera(50,1,.1,200);cam.position.set(0,9,17);
+S.add(new THREE.HemisphereLight(0x8899ff,0x110022,.8));
+const sun=new THREE.DirectionalLight(0xffffff,.9);sun.position.set(6,14,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16});S.add(sun);
+// floor
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0x0D1433,roughness:.9}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
+const grid=new THREE.GridHelper(80,40,0x00E5FF,0x1B2457);grid.material.opacity=.35;grid.material.transparent=true;grid.position.y=.01;S.add(grid);
+const M=(c,e=0)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:e,roughness:.4,metalness:.2});
+
+// ---- Opsy the robot
+const bot=new THREE.Group();S.add(bot);
+const body=new THREE.Mesh(new THREE.SphereGeometry(.9,32,24),M(0xE8ECFF));body.scale.set(1,1.1,1);body.castShadow=true;bot.add(body);
+const visor=new THREE.Mesh(new THREE.SphereGeometry(.62,32,16,0,Math.PI*2,0,Math.PI/2.2),M(0x07102A));visor.rotation.x=Math.PI/2;visor.position.set(0,.25,.5);bot.add(visor);
+const eyeM=M(0x00E5FF,2);const eyes=[];
+for(const x of[-.22,.22]){const e=new THREE.Mesh(new THREE.SphereGeometry(.11,16,12),eyeM);e.position.set(x,.3,.98);bot.add(e);eyes.push(e)}
+const ant=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.5),M(0xB0B8E0));ant.position.y=1.15;bot.add(ant);
+const bulb=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),M(0xFF3D7F,2));bulb.position.y=1.45;bot.add(bulb);
+const arms=[];for(const x of[-1,1]){const a=new THREE.Mesh(new THREE.CapsuleGeometry?new THREE.CapsuleGeometry(.12,.5,4,8):new THREE.CylinderGeometry(.12,.12,.7),M(0xB0B8E0));a.position.set(x*.95,-.1,0);a.rotation.z=x*.5;bot.add(a);arms.push(a)}
+const jet=new THREE.Mesh(new THREE.ConeGeometry(.3,.6,16),M(0xFFD23F,2.5));jet.rotation.x=Math.PI;jet.position.y=-1.2;bot.add(jet);
+const shadowDisc=new THREE.Mesh(new THREE.CircleGeometry(.9,24),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.35}));shadowDisc.rotation.x=-Math.PI/2;shadowDisc.position.y=.02;S.add(shadowDisc);
+bot.position.set(0,2.2,8);const botT=new THREE.Vector3(0,2.2,8);
+
+// ---- labels
+const L=$('#labels');const labels=[];
+function label(obj,txt,cls='',dy=1.3){const d=document.createElement('div');d.className='lb '+cls;d.textContent=txt;L.appendChild(d);const l={obj,d,dy};labels.push(l);return l}
+
+// ---- deploy towers
+const towers={};
+[['payment','payment v4.8.2',-8],['signing','signing v2.1.4',-4],['auth','auth v6.0.0',0],['frontend','frontend v12.4.1',4],['flag','flag Acme 07:12',8]].forEach(([k,n,x])=>{
+  const g=new THREE.Group();g.position.set(x,0,-5);S.add(g);
+  const m=new THREE.Mesh(new THREE.BoxGeometry(1.6,3.2,1.6),M(0x2A3577,.15));m.position.y=1.6;m.castShadow=true;g.add(m);
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(1.8,.25,1.8),M(0x00E5FF,1));cap.position.y=3.3;g.add(cap);
+  towers[k]={g,m,cap,l:label(g,n,'',4)};
+});
+// ---- incident crates
+const crates={};
+[['4521','PROD-4521 crash',-7],['4487','PROD-4487 Acme',-3.5],['4498','PROD-4498 login 502',0],['4519','PROD-4519 photos',3.5],['4506','PROD-4506 batch',7]].forEach(([k,n,x])=>{
+  const m=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.1,1.1),M(0xFF3D7F,.8));m.position.set(x,1,3);m.castShadow=true;S.add(m);
+  crates[k]={m,home:m.position.clone(),l:label(m,n,'inc',1.1),held:false,fly:null};
+});
+// ---- contracts (scrolls)
+const docs={};
+[['acme','Contrat Acme',-5],['globex','Contrat Globex',0],['sirius','Contrat Sirius',5]].forEach(([k,n,x])=>{
+  const m=new THREE.Mesh(new THREE.BoxGeometry(1.4,1.8,.12),M(0xF4F1E6,.1));m.position.set(x,-3,1);m.castShadow=true;S.add(m);
+  docs[k]={m,l:label(m,n,'',1.4),y:-3};
+});
+// ---- beams
+const beams=[];
+function beam(a,b,color,txt,cls){const g=new THREE.BufferGeometry().setFromPoints([a,b]);const ln=new THREE.Line(g,new THREE.LineBasicMaterial({color,linewidth:3}));S.add(ln);
+  const mid=new THREE.Object3D();mid.position.copy(a).lerp(b,.5);S.add(mid);const l=label(mid,txt,cls,0);beams.push({ln,mid,l});return ln}
+function clearBeams(){beams.forEach(b=>{S.remove(b.ln);S.remove(b.mid);b.l.d.remove();labels.splice(labels.indexOf(b.l),1)});beams.length=0}
+const stamps=[];function stamp(obj,txt,dy=2.2){const l=label(obj,txt,'big',dy);stamps.push(l);l.d.animate([{transform:'translate(-50%,-50%) scale(2.4) rotate(-12deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1) rotate(-4deg)',opacity:1}],{duration:380,easing:'cubic-bezier(.3,1.6,.5,1)'})}
+
+let held=null;const camT=new THREE.Vector3(0,9,17),lookT=new THREE.Vector3(0,1,0),look=lookT.clone();
+const goto=(x,y,z)=>botT.set(x,y,z);
+const grab=k=>{held=crates[k]};
+const drop=()=>{held=null};
+const tw=k=>towers[k].g.position;
+const top=k=>tw(k).clone().add(new THREE.Vector3(0,3.4,0));
+const setTower=(k,c,cls)=>{towers[k].m.material.color.set(c);towers[k].m.material.emissive.set(c);towers[k].m.material.emissiveIntensity=.35;towers[k].l.d.className='lb '+cls};
+const setCrate=(k,c,cls)=>{crates[k].m.material.color.set(c);crates[k].m.material.emissive.set(c);if(cls)crates[k].l.d.className='lb '+cls};
+
+// ---- the story
+const steps=[
+ {cap:'07:34. Cinq incidents en feu.',sub:'Le CTO d’Acme appelle dans 24 min. Personne n’est réveillé…',clock:'07:34 · CTO dans 24 min',do(){goto(0,2.2,8);camT.set(0,9,17);lookT.set(0,1,0)}},
+ {cap:'Opsy se réveille.',sub:'Toutes les 15 min, il relit tickets, déploiements, guides et contrats.',do(){eyeM.emissiveIntensity=4;goto(0,3.4,6);camT.set(0,6,13);lookT.set(0,2.5,4)}},
+ {cap:'Il attrape PROD-4521…',sub:'Crash ligne 142 au paiement. Qui a touché au code juste avant ?',do(){goto(-7,2.6,3.4);setTimeout(()=>grab('4521'),900);camT.set(-6,6,12);lookT.set(-7,2,0)}},
+ {cap:'Coupable : payment v4.8.2 !',sub:'Déployé 14 min avant le crash. Il touche les fichiers de l’erreur.',do(){goto(-8,4.6,-2.6);camT.set(-5,7,8);lookT.set(-8,3,-4);setTimeout(()=>{beam(top('payment'),crates['4521'].m.position.clone(),0xFF3D7F,'+14 min','inc');setTower('payment',0xFF3D7F,'inc')},1000)}},
+ {cap:'Puis PROD-4487 : Acme en panne.',sub:'Un feature flag a été activé pour Acme… 13 min avant.',do(){drop();clearBeams();goto(-3.5,2.6,3.4);setTimeout(()=>grab('4487'),900);camT.set(2,6,12);lookT.set(2,2,0)}},
+ {cap:'MÊME BUG ! Deux tickets, une cause.',sub:'Le flag a envoyé Acme sur le code qui plante. Fix : couper le flag → Acme réparé en minutes.',do(){goto(8,4.6,-2.6);camT.set(5,7,8);lookT.set(7,3,-4);setTimeout(()=>{beam(top('flag'),crates['4487'].m.position.clone(),0xFF3D7F,'+13 min','inc');setTower('flag',0xFF3D7F,'inc');stamp(crates['4487'].m,'MÊME BUG !')},1000)}},
+ {cap:'Le frontend ? Fausse piste.',sub:'Déployé juste avant, mais il ne change que le texte de la page tarifs. Écarté.',do(){drop();clearBeams();goto(4,4.4,-2.6);camT.set(4,6,8);lookT.set(4,2,-5);setTimeout(()=>{setTower('frontend',0x555B7A,'off');stamp(towers.frontend.g,'ÉCARTÉ',4.6)},900)}},
+ {cap:'PROD-4498 : le suspect est innocent.',sub:'auth v6.0.0 a été déployé APRÈS le début du problème. Impossible que ce soit lui.',do(){goto(0,2.6,3.4);setTimeout(()=>{grab('4498');goto(0,4.6,-2.6)},900);camT.set(0,6,10);lookT.set(0,2,-2);setTimeout(()=>{setTower('auth',0x3DFF9A,'ok');stamp(towers.auth.g,'INNOCENT',4.6)},2000)}},
+ {cap:'PROD-4519 : « je suis sûr à 55 % ».',sub:'Opsy dit quand il doute : vérifier région par région avant de toucher à quoi que ce soit.',do(){drop();goto(3.5,2.6,3.6);camT.set(3,5,10);lookT.set(3.5,1.5,2);setTimeout(()=>{setCrate('4519',0xFFD23F,'');stamp(crates['4519'].m,'55 % SÛR')},900)}},
+ {cap:'PROD-4506 ? Pas une panne !',sub:'C’est une demande de fonctionnalité. Hop, au backlog. Personne n’est réveillé pour ça.',do(){goto(6.2,1.6,3.6);camT.set(5,5,10);lookT.set(6,1,2);setTimeout(()=>{crates['4506'].fly=new THREE.Vector3(18,9,-12)},800)}},
+ {cap:'Et maintenant, les contrats.',sub:'Claude Sonnet lit chaque contrat face aux 7 règles de la politique.',do(){Object.values(docs).forEach(d=>d.y=1.6);Object.values(crates).forEach(c=>{if(!c.fly)c.m.position.y=-3});Object.values(crates).forEach(c=>c.l.d.style.opacity=0);clearBeams();goto(0,3.6,4.5);camT.set(0,5,12);lookT.set(0,1.5,1)}},
+ {cap:'TAMPON ! TAMPON ! TAMPON !',sub:'Sirius : 6 violations. Acme : 3. Globex : conforme. Chaque violation citée mot pour mot.',do(){
+   const seq=[['sirius',5,'6 VIOLATIONS',0xFF3D7F],['acme',-5,'3 VIOLATIONS',0xFF3D7F],['globex',0,'CONFORME ✓',0x3DFF9A]];
+   seq.forEach(([k,x,t,c],i)=>setTimeout(()=>{goto(x,3.4,2.4);setTimeout(()=>{docs[k].m.material.emissive.set(c);docs[k].m.material.emissiveIntensity=.5;stamp(docs[k].m,t)},500)},i*1100))}},
+ {cap:'15 / 15 tests. 0 hallucination.',sub:'Chaque preuve est vérifiée dans son fichier source. Rien ne s’exécute sans un humain…',do(){goto(0,3,6);camT.set(0,5,13);lookT.set(0,2.5,3)}},
+ {cap:'L’agent propose. TOI, tu décides.',sub:'Clique pour couper le flag d’Acme avant l’appel du CTO.',clock:'07:36 · CTO dans 22 min',do(){goto(0,2.6,9);camT.set(0,4,15);lookT.set(0,2.5,8);$('#approve').classList.add('on')}},
+];
+let i=-1,playing=false,timer=null;
+function show(n){
+  i=Math.max(0,Math.min(steps.length-1,n));const s=steps[i];
+  $('#cap').textContent=s.cap;$('#sub').textContent=s.sub;if(s.clock)$('#clock').textContent=s.clock;
+  $('#cap').animate([{opacity:0,transform:'translateX(-50%) translateY(14px) scale(.96)'},{opacity:1,transform:'translateX(-50%)'}],{duration:350,easing:'ease-out'});
+  $('#bar').style.width=((i+1)/steps.length*100)+'%';
+  s.do();
+  clearTimeout(timer);if(playing&&i<steps.length-1)timer=setTimeout(()=>show(i+1),i===11?4200:3600);
+  if(i===steps.length-1){playing=false;$('#play').textContent='↺ Rejouer'}
+}
+function reset(){location.hash='';location.reload()}
+$('#play').onclick=()=>{if(i===steps.length-1){reset();return}playing=!playing;$('#play').textContent=playing?'❚❚ Pause':'▶ Play';if(playing)show(i+1);else clearTimeout(timer)};
+$('#next').onclick=()=>{playing=false;$('#play').textContent='▶ Play';clearTimeout(timer);show(i+1)};
+$('#prev').onclick=()=>{playing=false;$('#play').textContent='▶ Play';clearTimeout(timer);show(i-1)};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();$('#next').click()}if(e.key==='ArrowLeft')$('#prev').click()});
+$('#approve').onclick=()=>{
+  $('#approve').classList.remove('on');$('#cap').textContent='ACME EST SAUVÉ !';$('#sub').textContent='Flag coupé à 07:36. Le CTO a un bon appel. Opsy retourne surveiller.';$('#clock').textContent='07:36 · Acme rétabli ✓';
+  eyeM.color.set(0x3DFF9A);eyeM.emissive.set(0x3DFF9A);botT.set(0,4.5,8);spin=2.2;
+  const cols=['#00E5FF','#FF3D7F','#FFD23F','#3DFF9A','#fff'];
+  for(let k=0;k<140;k++){const d=document.createElement('div');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=cols[k%5];document.body.appendChild(d);
+    d.animate([{transform:`translateY(0) rotate(0)`},{transform:`translate(${(Math.random()-.5)*300}px,${innerHeight+60}px) rotate(${Math.random()*900}deg)`}],{duration:1800+Math.random()*1800,delay:Math.random()*500,easing:'cubic-bezier(.2,.6,.4,1)'}).onfinish=()=>d.remove()}
+};
+let spin=0;
+// ---- loop
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.position.z=Math.max(camT.z,camT.z*(1.2/Math.min(cam.aspect,1.2)));cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;const v=new THREE.Vector3();let t0=performance.now();
+function tick(now){
+  const t=now/1000,dt=Math.min(.05,(now-t0)/1000);t0=now;const k=reduce?1:1-Math.pow(.02,dt);
+  bot.position.lerp(botT,k*.9);bot.position.y+=Math.sin(t*3)*.004;
+  const dx=botT.x-bot.position.x;bot.rotation.z=THREE.MathUtils.lerp(bot.rotation.z,-dx*.08,.1);
+  if(spin>0){bot.rotation.y+=dt*12;spin-=dt}else bot.rotation.y=THREE.MathUtils.lerp(bot.rotation.y,Math.sin(t*.7)*.25,.05);
+  bulb.material.emissiveIntensity=1+Math.sin(t*6)*1;jet.scale.y=1+Math.sin(t*30)*.15;arms[0].rotation.x=Math.sin(t*4)*.3;arms[1].rotation.x=-Math.sin(t*4)*.3;
+  shadowDisc.position.set(bot.position.x,.02,bot.position.z);
+  if(held){held.m.position.lerp(v.copy(bot.position).add({x:0,y:-1.5,z:.4}),.25);held.m.rotation.y+=dt*2}
+  for(const c of Object.values(crates)){if(c.fly){c.m.position.lerp(c.fly,.04);c.m.rotation.x+=dt*8;c.l.d.style.opacity=0}else if(c!==held){c.m.rotation.y+=dt*.6}}
+  for(const d of Object.values(docs)){d.m.position.y+=(d.y-d.m.position.y)*.06;d.m.rotation.y=Math.sin(t+d.m.position.x)*.2}
+  cam.position.lerp(v.set(camT.x,camT.y,camT.z*(innerWidth<innerHeight?1.6:1)),reduce?1:.03);look.lerp(lookT,reduce?1:.05);cam.lookAt(look);
+  R.render(S,cam);
+  for(const l of labels){l.obj.getWorldPosition(v);v.y+=l.dy;v.project(cam);const vis=v.z<1;l.d.style.left=((v.x+1)/2*innerWidth)+'px';l.d.style.top=((1-v.y)/2*innerHeight)+'px';l.d.style.display=vis?'':'none'}
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
