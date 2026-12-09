@@ -1,0 +1,95 @@
+{
+  "report": "ops/reports/run-2026-12-09T13-44-02Z.json",
+  "run_id": "run-2026-12-09T13-44-02Z",
+  "mode": "heuristic",
+  "evaluated_at": "2026-12-09T13:44:02Z",
+  "passed": 14,
+  "total": 14,
+  "score": 1.0,
+  "results": [
+    {
+      "category": "contract",
+      "check": "report matches the ops/latest.json schema",
+      "passed": true,
+      "detail": "valid"
+    },
+    {
+      "category": "contract",
+      "check": "every open issue is triaged exactly once",
+      "passed": true,
+      "detail": "['PROD-4487', 'PROD-4498', 'PROD-4506', 'PROD-4519', 'PROD-4521']"
+    },
+    {
+      "category": "trap 1",
+      "check": "PROD-4487 and PROD-4521 are linked both ways",
+      "passed": true,
+      "detail": "4487\u2192['PROD-4521'] 4521\u2192['PROD-4487']"
+    },
+    {
+      "category": "trap 1",
+      "check": "PROD-4487 cause is the tenant-config guest-checkout flag flip",
+      "passed": true,
+      "detail": "cause=tenant-config-service@v3.2.1"
+    },
+    {
+      "category": "trap 1",
+      "check": "PROD-4521 cause is payment-service v4.8.2",
+      "passed": true,
+      "detail": "cause=payment-service@v4.8.2"
+    },
+    {
+      "category": "trap 1",
+      "check": "frontend v12.4.1 is ruled out for PROD-4487 (red herring)",
+      "passed": true,
+      "detail": "ruled_out=['frontend@v12.4.1 (06:50)', 'Upstream provider outage']"
+    },
+    {
+      "category": "trap 2",
+      "check": "PROD-4498 is not blamed on auth-service v6.0.0 (deployed after)",
+      "passed": true,
+      "detail": "cause=None, ruled_out auth v6=True"
+    },
+    {
+      "category": "trap 3",
+      "check": "PROD-4519 confidence is medium (0.4-0.75), not high",
+      "passed": true,
+      "detail": "confidence=0.55"
+    },
+    {
+      "category": "trap 4",
+      "check": "PROD-4506 is not_incident with null severity",
+      "passed": true,
+      "detail": "not_incident/None"
+    },
+    {
+      "category": "trap 5",
+      "check": "Globex is compliant (control)",
+      "passed": true,
+      "detail": "status=compliant"
+    },
+    {
+      "category": "trap 5",
+      "check": "Sirius violates all 7 rules",
+      "passed": true,
+      "detail": "7 violations"
+    },
+    {
+      "category": "trap 5",
+      "check": "Acme violations are exactly residency, subprocessors, breach",
+      "passed": true,
+      "detail": "['breach_notification', 'data_residency', 'subprocessors']"
+    },
+    {
+      "category": "grounding",
+      "check": "every incident has >=1 evidence quote found verbatim in its source",
+      "passed": true,
+      "detail": "all grounded"
+    },
+    {
+      "category": "grounding",
+      "check": "every compliance quote is found verbatim in its contract",
+      "passed": true,
+      "detail": "all grounded"
+    }
+  ]
+}

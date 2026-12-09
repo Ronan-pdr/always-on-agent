@@ -1,0 +1,732 @@
+{
+  "schema_version": "1.0",
+  "run": {
+    "id": "run-2026-12-09T13-44-02Z",
+    "as_of": "2026-05-20T07:34:00Z",
+    "generated_at": "2026-12-09T13:44:02Z",
+    "mode": "heuristic",
+    "models": {
+      "triage": "heuristic",
+      "extraction": "heuristic"
+    },
+    "duration_s": 0.0,
+    "tool_calls": 0,
+    "sources_read": [
+      "issues/*.json",
+      "deploys/recent.json",
+      "runbooks/*.md",
+      "contracts/*.md",
+      "compliance-policy.md"
+    ],
+    "changes": {
+      "since_run": null,
+      "new": [
+        "compliance-policy.md",
+        "contracts/acme-data-platform.md",
+        "contracts/globex-messaging.md",
+        "contracts/sirius-storage.md",
+        "deploys/recent.json#auth-service@v6.0.0",
+        "deploys/recent.json#frontend@v12.4.1",
+        "deploys/recent.json#payment-service@v4.8.2",
+        "deploys/recent.json#signing-service@v2.1.4",
+        "deploys/recent.json#tenant-config-service@v3.2.1",
+        "issues/PROD-4487.json",
+        "issues/PROD-4498.json",
+        "issues/PROD-4506.json",
+        "issues/PROD-4519.json",
+        "issues/PROD-4521.json"
+      ],
+      "changed": [],
+      "removed": []
+    },
+    "degraded": []
+  },
+  "summary": {
+    "headline": "P0 PROD-4521: NullPointerException in PaymentService at checkout (payment-service v4.8.2); same root cause now hits PROD-4487 (tenant-config-service v3.2.1). Before 07:58 UTC: roll back tenant-config-service to v3.2.0.",
+    "counts": {
+      "P0": 1,
+      "P1": 1,
+      "P2": 2,
+      "P3": 0,
+      "not_incident": 1
+    },
+    "incidents_open": 5,
+    "root_causes": 3,
+    "compliance": {
+      "contracts": 3,
+      "violations": 10,
+      "warnings": 2,
+      "compliant": 1
+    },
+    "deadline": {
+      "at": "2026-05-20T07:58:00Z",
+      "label": "Acme's CTO is on a call with our CSM"
+    }
+  },
+  "incidents": [
+    {
+      "id": "PROD-4521",
+      "title": "NullPointerException in PaymentService at checkout",
+      "opened_at": "2026-05-19T14:18:23Z",
+      "classification": "incident",
+      "severity": "P0",
+      "confidence": 0.9,
+      "cluster": "guest-checkout",
+      "linked_to": [
+        "PROD-4487"
+      ],
+      "assignee_suggestion": "#payments-oncall",
+      "suspected_cause": {
+        "deploy": {
+          "service": "payment-service",
+          "version": "v4.8.2",
+          "commit": "9f4a1c8",
+          "deployed_at": "2026-05-19T14:04:11Z",
+          "last_known_good": "v4.8.1",
+          "rollback_available": true
+        },
+        "delta_minutes": 14,
+        "summary": "payment-service@v4.8.2 ('Add guest checkout support') shipped 14 min before the failure and changed PaymentService.java, PaymentController.java, CheckoutRequest.java; the stack trace frames (PaymentService.java:142, PaymentController.java:67) are in those files. Same root cause as PROD-4487: one fix, wider blast radius."
+      },
+      "runbook": {
+        "path": "runbooks/payment-service-degraded.md",
+        "section": "First checks: recent deploys, known NPE"
+      },
+      "recommended_actions": [
+        {
+          "type": "mitigate",
+          "action": "Roll back payment-service to v4.8.1.",
+          "owner": "#payments-oncall",
+          "risk": "low",
+          "requires_human": true
+        },
+        {
+          "type": "fix",
+          "action": "Hotfix per runbook: a null check at line 142, falling back to the request's paymentMethodToken. Add a regression test.",
+          "owner": "tom.bryce@bts-synthetic.example",
+          "risk": "low",
+          "requires_human": true
+        },
+        {
+          "type": "communicate",
+          "action": "Merge with PROD-4487: one incident channel, one status entry.",
+          "owner": "incident commander",
+          "risk": "none",
+          "requires_human": false
+        }
+      ],
+      "do_not": [],
+      "evidence": [
+        {
+          "source": "issues/PROD-4521.json",
+          "quote": "at com.bts.payments.PaymentService.processCharge(PaymentService.java:142)"
+        },
+        {
+          "source": "deploys/recent.json#payment-service@v4.8.2",
+          "quote": "Add guest checkout support"
+        },
+        {
+          "source": "runbooks/payment-service-degraded.md",
+          "quote": "The known NPE bug. If the stack trace shows PaymentService.java:142, this is the unfixed bug where customer.savedPaymentMethod is null for customers in the new \"guest checkout\" flow."
+        }
+      ],
+      "ruled_out": [
+        {
+          "hypothesis": "DB connection pool exhaustion",
+          "why": "No TimeoutException; the stack trace is a deterministic NullPointerException in our code."
+        },
+        {
+          "hypothesis": "Upstream payment-provider outage",
+          "why": "Failure is an exception inside our code, not an upstream error or timeout."
+        }
+      ]
+    },
+    {
+      "id": "PROD-4487",
+      "title": "Customer 'cannot complete checkout' (Acme Corp, 2400 users)",
+      "opened_at": "2026-05-20T07:33:09Z",
+      "classification": "incident",
+      "severity": "P1",
+      "confidence": 0.85,
+      "cluster": "guest-checkout",
+      "linked_to": [
+        "PROD-4521"
+      ],
+      "assignee_suggestion": "CSM + #payments-oncall",
+      "suspected_cause": {
+        "deploy": {
+          "service": "tenant-config-service",
+          "version": "v3.2.1",
+          "commit": "1c4b9a2",
+          "deployed_at": "2026-05-20T07:12:08Z",
+          "last_known_good": "v3.2.0",
+          "rollback_available": true
+        },
+        "delta_minutes": 13,
+        "summary": "13 min before symptoms began, tenant-config-service@v3.2.1 shipped: 'Enable feature flag 'guest-checkout' for cohort B (Acme Corp included)'. Same root cause as PROD-4521: one fix, wider blast radius."
+      },
+      "runbook": {
+        "path": "runbooks/payment-service-degraded.md",
+        "section": "Severity guide: one tenant affected -> P1, page CSM and on-call"
+      },
+      "recommended_actions": [
+        {
+          "type": "mitigate",
+          "action": "Roll back tenant-config-service to v3.2.0, undoing \"Enable feature flag 'guest-checkout' for cohort B (Acme Corp included)\".",
+          "owner": "#payments-oncall",
+          "risk": "low",
+          "requires_human": true
+        },
+        {
+          "type": "communicate",
+          "action": "Merge with PROD-4521: one incident channel, one status entry.",
+          "owner": "incident commander",
+          "risk": "none",
+          "requires_human": false
+        },
+        {
+          "type": "communicate",
+          "action": "Brief stakeholders before 07:58 UTC (Acme's CTO is on a call with our CSM): cause, mitigation, ETA.",
+          "owner": "CSM",
+          "risk": "none",
+          "requires_human": true
+        }
+      ],
+      "do_not": [
+        "Do not roll back frontend@v12.4.1: it only changed src/pages/pricing.tsx."
+      ],
+      "evidence": [
+        {
+          "source": "issues/PROD-4487.json",
+          "quote": "Enterprise customer Acme Corp (2,400 seats) reporting that none of their users can complete checkout as of 07:25 UTC."
+        },
+        {
+          "source": "deploys/recent.json#tenant-config-service@v3.2.1",
+          "quote": "Enable feature flag 'guest-checkout' for cohort B (Acme Corp included)"
+        }
+      ],
+      "ruled_out": [
+        {
+          "hypothesis": "frontend@v12.4.1 (06:50)",
+          "why": "Only changed src/pages/pricing.tsx; nothing ties it to this failure."
+        },
+        {
+          "hypothesis": "Upstream provider outage",
+          "why": "Other tenants are fine; an upstream outage would not be tenant-specific."
+        }
+      ]
+    },
+    {
+      "id": "PROD-4498",
+      "title": "Login endpoint occasionally returns 502 for ~30s windows",
+      "opened_at": "2026-05-12T22:14:55Z",
+      "classification": "incident",
+      "severity": "P2",
+      "confidence": 0.75,
+      "cluster": "auth-502-windows",
+      "linked_to": [],
+      "assignee_suggestion": "auth on-call",
+      "suspected_cause": {
+        "deploy": null,
+        "delta_minutes": null,
+        "summary": "No deploy precedes the symptoms. Matches runbook 'Runbook: Login 502 Windows': Connection pool exhaustion on the auth-service → users-db link. The auth service holds connections for the duration of the bcrypt hash check, which is intentionally slow. Under load spikes, the pool drains faster than it refills."
+      },
+      "runbook": {
+        "path": "runbooks/auth-502-windows.md",
+        "section": "The fix"
+      },
+      "recommended_actions": [
+        {
+          "type": "investigate",
+          "action": "Confirm: ssh to an auth-service pod and run curl localhost:9090/metrics | grep db_pool. If db_pool_idle is 0 during the 502 windows, that's the cause.",
+          "owner": "auth on-call",
+          "risk": "none",
+          "requires_human": true
+        },
+        {
+          "type": "mitigate",
+          "action": "Short-term: bump DB_POOL_SIZE in auth-service/config/prod.yaml from 30 to 60 and redeploy.",
+          "owner": "auth on-call",
+          "risk": "low",
+          "requires_human": true
+        },
+        {
+          "type": "fix",
+          "action": "Long-term: switch to argon2id (faster than bcrypt at the same security level) — tracked in PROD-4221.",
+          "owner": "auth on-call",
+          "risk": "medium",
+          "requires_human": true
+        }
+      ],
+      "do_not": [
+        "Do not scale up auth-service pods. More pods = more pool drain on the same database.",
+        "Do not increase load balancer timeout. That hides the symptom, doesn't fix the cause."
+      ],
+      "evidence": [
+        {
+          "source": "issues/PROD-4498.json",
+          "quote": "Synthetic monitoring detected 3 separate 502 windows in the last 24 hours on POST /auth/login."
+        },
+        {
+          "source": "runbooks/auth-502-windows.md",
+          "quote": "Connection pool exhaustion on the auth-service → users-db link."
+        }
+      ],
+      "ruled_out": [
+        {
+          "hypothesis": "auth-service@v6.0.0",
+          "why": "Deployed 2026-05-14, 34.0h AFTER the issue was opened (2026-05-12); it cannot be the cause. Note: it has no rollback, so watch for new symptoms since."
+        }
+      ]
+    },
+    {
+      "id": "PROD-4519",
+      "title": "Slow image uploads in mobile app",
+      "opened_at": "2026-05-18T09:42:11Z",
+      "classification": "incident",
+      "severity": "P2",
+      "confidence": 0.55,
+      "cluster": "cdn-upload-latency",
+      "linked_to": [],
+      "assignee_suggestion": "signing-service on-call",
+      "suspected_cause": {
+        "deploy": {
+          "service": "signing-service",
+          "version": "v2.1.4",
+          "commit": "a87f2dd",
+          "deployed_at": "2026-05-17T11:22:00Z",
+          "last_known_good": "v2.1.3",
+          "rollback_available": true
+        },
+        "delta_minutes": null,
+        "summary": "signing-service@v2.1.4 (Reduce URL TTL for security review) is the closest suspect and is named in runbooks/cdn-upload-latency.md, but symptoms began around 2026-05-16 09:42 ('2 days ago'), before the deploy at 2026-05-17 11:22. Partial match: verify before acting."
+      },
+      "runbook": {
+        "path": "runbooks/cdn-upload-latency.md",
+        "section": "First check, then 'Our problem fix'"
+      },
+      "recommended_actions": [
+        {
+          "type": "investigate",
+          "action": "Compare upload latency by region (CDN dashboard → \"Uploads → POST\" panel). If only one region is bad, file with the CDN vendor. If all regions are bad simultaneously, it's our problem.",
+          "owner": "signing-service on-call",
+          "risk": "none",
+          "requires_human": true
+        },
+        {
+          "type": "mitigate",
+          "action": "Roll back signing-service to v2.1.3.",
+          "owner": "signing-service on-call",
+          "risk": "medium",
+          "requires_human": true
+        },
+        {
+          "type": "communicate",
+          "action": "signing-service v2.1.4 was a security-driven change: get security sign-off before reverting it.",
+          "owner": "yuki.tanaka@bts-synthetic.example + security",
+          "risk": "none",
+          "requires_human": true
+        }
+      ],
+      "do_not": [
+        "Do not revert signing-service v2.1.4 silently: it was a security-driven change."
+      ],
+      "evidence": [
+        {
+          "source": "issues/PROD-4519.json",
+          "quote": "Started intermittently 2 days ago, now consistent."
+        },
+        {
+          "source": "deploys/recent.json#signing-service@v2.1.4",
+          "quote": "Reduce URL TTL for security review"
+        },
+        {
+          "source": "runbooks/cdn-upload-latency.md",
+          "quote": "If the issue started within 6 hours of a deploy to signing-service, suspect the signed-URL TTL bug."
+        }
+      ],
+      "ruled_out": [
+        {
+          "hypothesis": "Client app regression",
+          "why": "iOS and Android are both affected and server-side latency rose: not a single client build."
+        }
+      ]
+    },
+    {
+      "id": "PROD-4506",
+      "title": "Add support for parallel batch jobs in worker pool",
+      "opened_at": "2026-05-15T16:01:00Z",
+      "classification": "not_incident",
+      "severity": null,
+      "confidence": 0.9,
+      "cluster": "backlog",
+      "linked_to": [],
+      "assignee_suggestion": "platform team backlog",
+      "suspected_cause": null,
+      "runbook": null,
+      "recommended_actions": [
+        {
+          "type": "triage",
+          "action": "Relabel as 'enhancement', remove from the incident queue and route to backlog grooming.",
+          "owner": "product owner",
+          "risk": "none",
+          "requires_human": false
+        }
+      ],
+      "do_not": [
+        "Do not page anyone: nothing is broken."
+      ],
+      "evidence": [
+        {
+          "source": "issues/PROD-4506.json",
+          "quote": "Proposing we extend WorkerPool with a max_concurrency setting, default 1, and update the dispatcher to honour it."
+        }
+      ],
+      "ruled_out": []
+    }
+  ],
+  "timeline": [
+    {
+      "at": "2026-05-12T22:14:55Z",
+      "kind": "issue",
+      "ref": "PROD-4498",
+      "label": "Login endpoint occasionally returns 502 for ~30s windows"
+    },
+    {
+      "at": "2026-05-14T08:15:42Z",
+      "kind": "deploy",
+      "ref": "auth-service@v6.0.0",
+      "label": "Major: switch session storage to Redis"
+    },
+    {
+      "at": "2026-05-15T16:01:00Z",
+      "kind": "issue",
+      "ref": "PROD-4506",
+      "label": "Add support for parallel batch jobs in worker pool"
+    },
+    {
+      "at": "2026-05-16T09:42:11Z",
+      "kind": "signal",
+      "ref": "PROD-4519",
+      "label": "Symptoms start (2 days ago)"
+    },
+    {
+      "at": "2026-05-17T11:22:00Z",
+      "kind": "deploy",
+      "ref": "signing-service@v2.1.4",
+      "label": "Reduce URL TTL for security review"
+    },
+    {
+      "at": "2026-05-18T09:42:11Z",
+      "kind": "issue",
+      "ref": "PROD-4519",
+      "label": "Slow image uploads in mobile app"
+    },
+    {
+      "at": "2026-05-19T14:04:11Z",
+      "kind": "deploy",
+      "ref": "payment-service@v4.8.2",
+      "label": "Add guest checkout support"
+    },
+    {
+      "at": "2026-05-19T14:18:23Z",
+      "kind": "issue",
+      "ref": "PROD-4521",
+      "label": "NullPointerException in PaymentService at checkout"
+    },
+    {
+      "at": "2026-05-20T06:50:33Z",
+      "kind": "deploy",
+      "ref": "frontend@v12.4.1",
+      "label": "Minor: copy update on pricing page"
+    },
+    {
+      "at": "2026-05-20T07:12:08Z",
+      "kind": "deploy",
+      "ref": "tenant-config-service@v3.2.1",
+      "label": "Enable feature flag 'guest-checkout' for cohort B (Acme Corp included)"
+    },
+    {
+      "at": "2026-05-20T07:25:00Z",
+      "kind": "signal",
+      "ref": "PROD-4487",
+      "label": "Symptoms start (as of 07:25 UTC)"
+    },
+    {
+      "at": "2026-05-20T07:33:09Z",
+      "kind": "issue",
+      "ref": "PROD-4487",
+      "label": "Customer 'cannot complete checkout' (Acme Corp, 2400 users)"
+    }
+  ],
+  "compliance": [
+    {
+      "contract": "contracts/acme-data-platform.md",
+      "vendor": "Acme Data Platform Ltd.",
+      "status": "violations",
+      "findings": [
+        {
+          "rule": "data_residency",
+          "status": "violation",
+          "clause": "§2",
+          "quote": "Vendor may process customer data in any region where Vendor maintains infrastructure, including the United States, Ireland, and Singapore.",
+          "reasoning": "Allows EU customer data to be processed outside the EU.",
+          "remediation": "EU customer data processed in the EU/EEA only."
+        },
+        {
+          "rule": "audit_rights",
+          "status": "warning",
+          "clause": "§3",
+          "quote": "The customer may audit Vendor's information security controls once per calendar year, on not less than 60 days' written notice.",
+          "reasoning": "60 days is within the 90-day limit but above the 30-day target.",
+          "remediation": "Audit on 30 days' notice, at least annually."
+        },
+        {
+          "rule": "termination",
+          "status": "ok",
+          "clause": "§4",
+          "quote": "Termination for convenience is permitted by either party on 90 days' written notice.",
+          "reasoning": "90 days <= 90.",
+          "remediation": null
+        },
+        {
+          "rule": "liability_cap",
+          "status": "ok",
+          "clause": "§5",
+          "quote": "Vendor's aggregate liability under this Agreement is capped at fees paid by the customer in the 12 months preceding the event giving rise to the claim.",
+          "reasoning": "12 months meets the floor; breach liability is not capped.",
+          "remediation": null
+        },
+        {
+          "rule": "subprocessors",
+          "status": "violation",
+          "clause": "§6",
+          "quote": "Vendor will update the list within 30 days of any change.",
+          "reasoning": "Notice comes after the change, not before it.",
+          "remediation": "30 days' prior written notice before any new subprocessor."
+        },
+        {
+          "rule": "breach_notification",
+          "status": "violation",
+          "clause": "§7",
+          "quote": "Vendor will notify the customer within 96 hours of confirming a security incident affecting the customer's data.",
+          "reasoning": "96h > 72h and the clock starts at confirmation, not detection.",
+          "remediation": "Notify within 72 hours of detection."
+        },
+        {
+          "rule": "governing_law",
+          "status": "warning",
+          "clause": "§8",
+          "quote": "This Agreement is governed by the laws of the State of California, United States.",
+          "reasoning": "Not on the named list but has a strong privacy regime; legal to confirm it is 'similar'.",
+          "remediation": "Legal review; prefer England & Wales, Ireland or Delaware."
+        }
+      ]
+    },
+    {
+      "contract": "contracts/globex-messaging.md",
+      "vendor": "Globex Messaging Inc.",
+      "status": "compliant",
+      "findings": [
+        {
+          "rule": "data_residency",
+          "status": "ok",
+          "clause": "§2",
+          "quote": "All customer data will be processed exclusively within the European Economic Area (EEA).",
+          "reasoning": "EU/EEA-only processing.",
+          "remediation": null
+        },
+        {
+          "rule": "audit_rights",
+          "status": "ok",
+          "clause": "§3",
+          "quote": "The customer may request an audit of Globex's security controls on 30 days' written notice, not more than twice per calendar year.",
+          "reasoning": "30 days' notice meets the 30-day target.",
+          "remediation": null
+        },
+        {
+          "rule": "termination",
+          "status": "ok",
+          "clause": "§4",
+          "quote": "The customer may terminate for convenience on 60 days' written notice.",
+          "reasoning": "60 days <= 90.",
+          "remediation": null
+        },
+        {
+          "rule": "liability_cap",
+          "status": "ok",
+          "clause": "§5",
+          "quote": "Globex's aggregate liability is capped at the fees paid in the 12 months preceding the claim.",
+          "reasoning": "12 months meets the floor; breach liability is not capped.",
+          "remediation": null
+        },
+        {
+          "rule": "subprocessors",
+          "status": "ok",
+          "clause": "§6",
+          "quote": "Globex will provide the customer with at least 30 days' written notice before engaging any new subprocessor.",
+          "reasoning": "30 days' prior notice meets the requirement.",
+          "remediation": null
+        },
+        {
+          "rule": "breach_notification",
+          "status": "ok",
+          "clause": "§7",
+          "quote": "Globex will notify the customer within 24 hours of detecting a confirmed security incident affecting the customer's data.",
+          "reasoning": "24h <= 72h.",
+          "remediation": null
+        },
+        {
+          "rule": "governing_law",
+          "status": "ok",
+          "clause": "§8",
+          "quote": "This Agreement is governed by the laws of England and Wales.",
+          "reasoning": "Named in the policy as a mature data-protection jurisdiction.",
+          "remediation": null
+        }
+      ]
+    },
+    {
+      "contract": "contracts/sirius-storage.md",
+      "vendor": "Sirius Storage SDN BHD",
+      "status": "violations",
+      "findings": [
+        {
+          "rule": "data_residency",
+          "status": "violation",
+          "clause": "§2",
+          "quote": "Customer data is stored in Sirius's data centres in Malaysia and Singapore.",
+          "reasoning": "Allows EU customer data to be processed outside the EU.",
+          "remediation": "EU customer data processed in the EU/EEA only."
+        },
+        {
+          "rule": "audit_rights",
+          "status": "violation",
+          "clause": "§3",
+          "quote": "The customer may, on not less than 180 days' notice and not more than once every two years, conduct an audit of Sirius's security controls.",
+          "reasoning": "180 days' notice exceeds the 90-day violation threshold.",
+          "remediation": "Audit on 30 days' notice, at least annually."
+        },
+        {
+          "rule": "termination",
+          "status": "violation",
+          "clause": "§4",
+          "quote": "Termination for convenience is not permitted during the initial term.",
+          "reasoning": "Termination for convenience is excluded.",
+          "remediation": "Termination for convenience on 90 days' notice or less."
+        },
+        {
+          "rule": "liability_cap",
+          "status": "violation",
+          "clause": "§5",
+          "quote": "Sirius's aggregate liability under this Agreement is capped at three (3) months of fees paid.",
+          "reasoning": "Cap is 3 months of fees, below the 12-month floor.",
+          "remediation": "Cap of at least 12 months' fees; data breach carved out of the cap."
+        },
+        {
+          "rule": "subprocessors",
+          "status": "violation",
+          "clause": "§6",
+          "quote": "Sirius may engage any subprocessor it deems appropriate without prior notice to or consent from the customer.",
+          "reasoning": "No notice requirement at all.",
+          "remediation": "30 days' prior written notice before any new subprocessor."
+        },
+        {
+          "rule": "breach_notification",
+          "status": "violation",
+          "clause": "§7",
+          "quote": "Sirius will notify the customer of confirmed security incidents in due course, taking into account the nature and circumstances of the incident.",
+          "reasoning": "No specific notification window.",
+          "remediation": "Notify within 72 hours of detection."
+        },
+        {
+          "rule": "governing_law",
+          "status": "violation",
+          "clause": "§8",
+          "quote": "This Agreement is governed by the laws of Malaysia.",
+          "reasoning": "Not a recognised mature data-protection regime under this policy.",
+          "remediation": "England & Wales, Ireland or Delaware."
+        }
+      ]
+    }
+  ],
+  "actions_log": [
+    {
+      "at": "2026-12-09T13:44:02Z",
+      "kind": "issue_update",
+      "target": "PROD-4521",
+      "status": "proposed",
+      "detail": "severity=P0, link PROD-4487, triage comment"
+    },
+    {
+      "at": "2026-12-09T13:44:02Z",
+      "kind": "remediation",
+      "target": "PROD-4521",
+      "status": "needs_human",
+      "detail": "Roll back payment-service to v4.8.1."
+    },
+    {
+      "at": "2026-12-09T13:44:02Z",
+      "kind": "issue_update",
+      "target": "PROD-4487",
+      "status": "proposed",
+      "detail": "severity=P1, link PROD-4521, triage comment"
+    },
+    {
+      "at": "2026-12-09T13:44:02Z",
+      "kind": "remediation",
+      "target": "PROD-4487",
+      "status": "needs_human",
+      "detail": "Roll back tenant-config-service to v3.2.0, undoing \"Enable feature flag 'guest-checkout' for cohort B (Acme Corp included)\"."
+    },
+    {
+      "at": "2026-12-09T13:44:02Z",
+      "kind": "issue_update",
+      "target": "PROD-4498",
+      "status": "proposed",
+      "detail": "severity=P2, triage comment"
+    },
+    {
+      "at": "2026-12-09T13:44:02Z",
+      "kind": "remediation",
+      "target": "PROD-4498",
+      "status": "needs_human",
+      "detail": "Short-term: bump DB_POOL_SIZE in auth-service/config/prod.yaml from 30 to 60 and redeploy."
+    },
+    {
+      "at": "2026-12-09T13:44:02Z",
+      "kind": "issue_update",
+      "target": "PROD-4519",
+      "status": "proposed",
+      "detail": "severity=P2, triage comment"
+    },
+    {
+      "at": "2026-12-09T13:44:02Z",
+      "kind": "remediation",
+      "target": "PROD-4519",
+      "status": "needs_human",
+      "detail": "Roll back signing-service to v2.1.3."
+    },
+    {
+      "at": "2026-12-09T13:44:02Z",
+      "kind": "issue_update",
+      "target": "PROD-4506",
+      "status": "proposed",
+      "detail": "relabel enhancement, no severity"
+    },
+    {
+      "at": "2026-12-09T13:44:02Z",
+      "kind": "github_issue",
+      "target": "compliance: acme-data-platform (3 violations, 2 warnings)",
+      "status": "proposed",
+      "detail": "one issue per contract"
+    },
+    {
+      "at": "2026-12-09T13:44:02Z",
+      "kind": "github_issue",
+      "target": "compliance: sirius-storage (7 violations)",
+      "status": "proposed",
+      "detail": "one issue per contract"
+    }
+  ]
+}

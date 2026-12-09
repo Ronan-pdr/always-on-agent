@@ -1,0 +1,26 @@
+{
+  "run_id": "run-2026-12-09T13-44-02Z",
+  "severities": {
+    "PROD-4521": "P0",
+    "PROD-4487": "P1",
+    "PROD-4498": "P2",
+    "PROD-4519": "P2",
+    "PROD-4506": null
+  },
+  "fingerprints": {
+    "issues/PROD-4487.json": "dc69dec9e3cbd40c",
+    "issues/PROD-4498.json": "15175ff1bf977b0b",
+    "issues/PROD-4506.json": "f83f1cae3b617731",
+    "issues/PROD-4519.json": "70e459827c23fa65",
+    "issues/PROD-4521.json": "3314e4bf613379f6",
+    "deploys/recent.json#auth-service@v6.0.0": "e858c4cbe6bd0682",
+    "deploys/recent.json#signing-service@v2.1.4": "1aa063e79d7df10d",
+    "deploys/recent.json#payment-service@v4.8.2": "b33fbbb51d24bde9",
+    "deploys/recent.json#frontend@v12.4.1": "43c3e28e638452f9",
+    "deploys/recent.json#tenant-config-service@v3.2.1": "b87ea980a6b4d3f2",
+    "contracts/acme-data-platform.md": "d47dbbc49de50320",
+    "contracts/globex-messaging.md": "31a5c12eb64f6632",
+    "contracts/sirius-storage.md": "38c30431063403a3",
+    "compliance-policy.md": "e2b1aa726b7a9082"
+  }
+}
