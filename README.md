@@ -1,3 +1,20 @@
+# Always-On Ops Agent
+
+An autonomous ops agent that runs unattended as **Claude Code Routines** on this repo.
+
+| Routine | Prompt | Schedule | What it produces |
+|---|---|---|---|
+| Incident triage | [`routines/incident-triage.md`](routines/incident-triage.md) | Every hour | Severity, labels, owner and an actionable triage comment on every incident in `issues/`, plus a report in `reports/` |
+| Compliance drift | [`routines/compliance-drift.md`](routines/compliance-drift.md) | Every Monday 08:00 | One GitHub issue per contract clause that breaks `compliance-policy.md`, plus a contract × rule matrix in `reports/` |
+
+Agent operating rules (evidence, deploy correlation, no irreversible actions, idempotency) live in [`CLAUDE.md`](CLAUDE.md).
+
+### First run results
+- **Incidents** ([report](reports/2026-12-09-incident-triage.md)): P0 checkout outage traced to `payment-service v4.8.2` (rollback to v4.8.1). The Acme P1 has the same root cause, exposed by a feature flag. The login 502s are DB pool exhaustion; the slow uploads point to a signed-URL TTL change that needs security sign-off to revert. One ticket was a feature request, not an incident.
+- **Contracts** ([report](reports/2026-12-09-compliance-drift.md)): Sirius Storage fails 6/7 rules, Acme Data Platform fails 3/7, Globex is fully compliant. One GitHub issue was opened per violation.
+
+---
+
 # Synthetic Enterprise Repo
 
 This is the working environment for the Always-On Ops Agent. Fork or clone this into a GitHub repo on your own account, then point your routine at it.

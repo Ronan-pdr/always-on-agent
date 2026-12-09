@@ -2,11 +2,24 @@
   "id": "PROD-4521",
   "title": "NullPointerException in PaymentService at checkout",
   "status": "open",
-  "severity": null,
-  "labels": [],
-  "assignee": null,
+  "severity": "P0",
+  "labels": [
+    "P0",
+    "payments",
+    "deploy-regression",
+    "customer-impact",
+    "runbook:payment-service-degraded",
+    "related:PROD-4487"
+  ],
+  "assignee": "tom.bryce@bts-synthetic.example",
   "opened_at": "2026-05-19T14:18:23Z",
   "reporter": "monitoring-alerts@bts-synthetic.example",
   "body": "p99 latency on /checkout has jumped from 800ms to 8.2s over the last 14 minutes. Error rate is up 340%. Stack trace from sampled requests:\n\njava.lang.NullPointerException\n  at com.bts.payments.PaymentService.processCharge(PaymentService.java:142)\n  at com.bts.payments.PaymentController.charge(PaymentController.java:67)\n  at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\nAffected: ~2,400 active checkouts. Region: us-east-1, eu-west-2.",
-  "comments": []
+  "comments": [
+    {
+      "author": "ops-agent",
+      "created_at": "2026-12-09T14:30:00Z",
+      "body": "**Triage (ops-agent) — P0, confidence HIGH**\n\n**Why P0:** checkout (revenue path) broken in two regions (us-east-1, eu-west-2), error rate +340%, p99 800ms → 8.2s, ~2,400 active checkouts affected. Runbook severity guide: all customers affected → P0.\n\n**Root cause:** deploy regression in `payment-service v4.8.2` (\"Add guest checkout support\", commit 9f4a1c8, by tom.bryce).\n- Deployed 14:04:11Z. Incident opened 14:18:23Z and says the spike began \"over the last 14 minutes\" → symptoms started ~14:04Z, i.e. **within seconds of the deploy**.\n- The deploy changed `PaymentService.java` and `PaymentController.java` — exactly the two frames in the stack trace.\n- The trace points at `PaymentService.java:142`: runbook check #4 — known bug where `customer.savedPaymentMethod` is null for guest-checkout customers.\n\n**Immediate mitigation:** roll back `payment-service` to **v4.8.1** (rollback available). Page **#payments-oncall** now.\n**Permanent fix:** null check at `PaymentService.java:142`, falling back to the request's `paymentMethodToken`; add a guest-checkout test before redeploying.\n**Also check:** PROD-4487 (Acme) is very likely the same bug, exposed by the `guest-checkout` feature flag — see that ticket. Runbook checks #2 (Stripe status) and #3 (DB pool) are not needed unless the rollback does not restore p99 < 2s."
+    }
+  ]
 }

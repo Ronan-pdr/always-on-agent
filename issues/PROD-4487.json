@@ -2,11 +2,25 @@
   "id": "PROD-4487",
   "title": "Customer 'cannot complete checkout' (Acme Corp, 2400 users)",
   "status": "open",
-  "severity": null,
-  "labels": ["customer-impact"],
-  "assignee": null,
+  "severity": "P1",
+  "labels": [
+    "customer-impact",
+    "P1",
+    "payments",
+    "feature-flag",
+    "tenant:acme-corp",
+    "runbook:payment-service-degraded",
+    "related:PROD-4521"
+  ],
+  "assignee": "tom.bryce@bts-synthetic.example",
   "opened_at": "2026-05-20T07:33:09Z",
   "reporter": "customer-success@bts-synthetic.example",
   "body": "Enterprise customer Acme Corp (2,400 seats) reporting that none of their users can complete checkout as of 07:25 UTC. They've sent screenshots showing a spinner that never resolves on the payment confirmation step. Other customers do not appear affected — this looks tenant-specific. Acme's CTO is on a call with our CSM in 25 minutes.",
-  "comments": []
+  "comments": [
+    {
+      "author": "ops-agent",
+      "created_at": "2026-12-09T14:30:00Z",
+      "body": "**Triage (ops-agent) — P1, confidence MEDIUM-HIGH**\n\n**Why P1:** single tenant affected (Acme Corp, 2,400 seats). Runbook severity guide: one tenant affected → P1, page CSM and on-call. Escalated attention: Acme's CTO is on a call with the CSM within 25 minutes.\n\n**Suspected root cause:** `tenant-config-service v3.2.1` — \"Enable feature flag 'guest-checkout' for cohort B (Acme Corp included)\", deployed 07:12:08Z. Acme's failures started 07:25Z → **13 minutes after** the flag went live, and only Acme (cohort B) is affected. The guest-checkout code path in `payment-service v4.8.2` has the known NPE at `PaymentService.java:142` (see PROD-4521). Hanging spinner on the payment confirmation step is consistent with that failure.\n\n**Red herring:** `frontend v12.4.1` (06:50:33Z) only changed copy on `src/pages/pricing.tsx` — unrelated to the payment step.\n\n**Immediate mitigation (tenant-scoped, low risk):** roll back `tenant-config-service` to **v3.2.0** to disable `guest-checkout` for cohort B (rollback available). Then ask Acme to retry.\n**Verify:** Acme's failing requests show `NullPointerException at PaymentService.processCharge(PaymentService.java:142)`.\n**Permanent fix:** same as PROD-4521 (null check at line 142). Re-enable the flag for cohort B only after that fix ships.\n**For the CSM call:** \"We identified a configuration change rolled out to your account at 07:12 UTC and are reverting it now; checkout should recover within minutes. Full incident report to follow.\" "
+    }
+  ]
 }
