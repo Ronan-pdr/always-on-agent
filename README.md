@@ -2,6 +2,8 @@
 
 An autonomous ops agent that runs unattended as **Claude Code Routines** on this repo.
 
+> **Live War-Room Dashboard:** https://ronan-pdr.github.io/always-on-agent/ (auto-built from `scripts/build_dashboard.py` and deployed via GitHub Pages; polls `main` live every 5 s).
+
 | Routine | Prompt | Schedule | What it produces |
 |---|---|---|---|
 | Incident triage | [`routines/incident-triage.md`](routines/incident-triage.md) | Every hour | Severity, labels, owner and an actionable triage comment on every incident in `issues/`, plus a report in `reports/` |
