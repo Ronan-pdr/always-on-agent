@@ -2,6 +2,7 @@
 
 | Doc | Read it when |
 |---|---|
+| [demo-plan.md](demo-plan.md) | **Start here.** The 5-minute wow demo every task builds toward |
 | [architecture.md](architecture.md) | You need to understand how the agent works: data, routines, outputs |
 | [git-workflow.md](git-workflow.md) | You are about to change anything (branches, commits, PRs, labels, protection) |
 | [backlog.md](backlog.md) | You are choosing what to work on next |

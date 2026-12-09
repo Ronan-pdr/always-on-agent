@@ -9,6 +9,11 @@ An autonomous ops agent that runs unattended as **Claude Code Routines** on this
 
 Agent operating rules (evidence, deploy correlation, no irreversible actions, idempotency) live in [`CLAUDE.md`](CLAUDE.md).
 
+### 🎬 Demo & team
+- **Demo plan** (the target everyone builds toward): [`docs/demo-plan.md`](docs/demo-plan.md)
+- **Working on this repo** (agents and humans): [`AGENTS.md`](AGENTS.md) → pick an issue from the pinned [roadmap #24](https://github.com/Ronan-pdr/always-on-agent/issues/24)
+- **All docs**: [`docs/`](docs/README.md)
+
 ### First run results
 - **Incidents** ([report](reports/2026-12-09-incident-triage.md)): P0 checkout outage traced to `payment-service v4.8.2` (rollback to v4.8.1). The Acme P1 has the same root cause, exposed by a feature flag. The login 502s are DB pool exhaustion; the slow uploads point to a signed-URL TTL change that needs security sign-off to revert. One ticket was a feature request, not an incident.
 - **Contracts** ([report](reports/2026-12-09-compliance-drift.md)): Sirius Storage fails 6/7 rules, Acme Data Platform fails 3/7, Globex is fully compliant. One GitHub issue was opened per violation.

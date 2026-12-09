@@ -15,6 +15,7 @@ and anything you cannot verify must be written down as a hypothesis with the che
 | `compliance-policy.md` | Rules every contract must satisfy. |
 | `routines/` | The prompts the scheduled routines run. |
 | `reports/` | Reports written by the agent, one file per run: `YYYY-MM-DD-<routine>.md`. |
+| `docs/` | Project documentation. Developing the repo (not running a routine)? Read `AGENTS.md` instead. |
 
 ## Jobs
 
@@ -29,5 +30,6 @@ and anything you cannot verify must be written down as a hypothesis with the che
 - **Link duplicates and shared root causes** instead of triaging them twice.
 - **Never take irreversible production actions.** You recommend rollbacks and config changes; humans execute them. Flag when a rollback is *not* available.
 - **Security trade-offs need a human.** If the fix reverts a change made for security reasons, say so and require sign-off.
+- **Never push to `main`.** It is protected: commit on a branch `routine/<YYYY-MM-DD>-<routine>` and open a pull request.
 - **Idempotent runs.** Before creating a GitHub issue, search for an open one with the same title. Never create duplicates. Before adding a triage comment, check the incident does not already have one from `ops-agent` for the same finding.
 - **Ambiguity goes to a human.** When the policy wording does not clearly decide a case, label it `needs-legal-review` (contracts) or mark the hypothesis as unconfirmed (incidents) — do not guess.

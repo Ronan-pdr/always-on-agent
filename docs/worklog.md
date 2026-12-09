@@ -31,3 +31,10 @@ Append-only. One line (or short block) per change: date, who, what, why, link.
 - Backlog issues #11–#23, each with context, task, acceptance criteria, files in scope, branch slug and dependencies. Map and parallel lanes: [backlog.md](backlog.md). Tracking issue #24.
 - Added `AGENTS.md`, `.github/` (PR template, agent-task issue form, CODEOWNERS, `validate` workflow), `scripts/validate_data.py` (stdlib; tested positive and negative), `.gitignore`, and this `docs/` folder.
 - Branch protection on `main`: PR required, `data` check required, enforced for admins, linear history.
+
+### Demo-first pivot (user request: "très demo oriented, effet wouahou au max")
+- Added [demo-plan.md](demo-plan.md): a 5-minute storyboard with zero clicks on the agent, three wow moments (timer freezing on the P0 verdict, phone buzzing on stage, violations opening live) and reliability rules (reset script, backup video, measured numbers only).
+- New issues #25 (demo reset) and #26 (live incident injector).
+- Upgraded #18 to a live war-room dashboard, #22 to "phone buzz on stage" (moved to M1, high), #19 to "routine fires by itself on push" (M1, high), #21 to the deadline banner (M1, high), #20 to M1, and #17 to script + measured numbers + backup video. #17 now depends on #11, #12, #18, #25, #26.
+- Backlog reordered around the storyboard; lane H added for demo tooling; 6 issues can start in parallel. Roadmap #24 updated.
+- `CLAUDE.md` and both routine prompts now say: never push to `main`, use a `routine/<date>-<routine>` branch + PR.

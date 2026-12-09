@@ -20,7 +20,7 @@ that tells the on-call engineer exactly what to do next.
    7. **Write the triage comment** (`author: "ops-agent"`): severity rationale, suspected root cause with evidence, confidence (high/medium/low), immediate mitigation, permanent fix, what to verify, and what NOT to do (from the runbook).
 3. Write the updated JSON back (keep formatting: 2-space indent, trailing newline).
 4. Write `reports/<today>-incident-triage.md`: a priority-ordered table, then one section per incident.
-5. Commit with message `ops-agent: incident triage <today>` and push.
+5. Commit on branch `routine/<today>-incident-triage` with message `ops-agent: incident triage <today>`, push, and open a PR to `main` (main is protected).
 
 ## Output quality bar
 

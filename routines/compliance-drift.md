@@ -24,4 +24,4 @@ Each violation becomes one GitHub issue; the full picture goes into a report.
    - Body: the contract clause (quoted), the policy rule (quoted), why it fails, the remediation to negotiate, link to the report.
    - **Do not duplicate:** search open issues for the exact title first (`gh issue list --search "<title> in:title"`); skip if found.
    - If a previously opened issue is now compliant (contract changed), comment on it and close it.
-5. Commit the report with message `ops-agent: compliance drift <today>` and push.
+5. Commit the report on branch `routine/<today>-compliance-drift` with message `ops-agent: compliance drift <today>`, push, and open a PR to `main` (main is protected).
