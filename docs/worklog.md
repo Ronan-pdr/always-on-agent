@@ -92,3 +92,12 @@ Append-only. One line (or short block) per change: date, who, what, why, link.
 - User asked to make the demo fun. Added a mascot, **Hulotte** the night-watch owl (pure SVG, animated by time), a bedroom opening and ending with a snoring on-call engineer, a conspiracy wall with red yarn, a detective owl with a magnifier and a COUPABLE stamp, a literal red herring, a backlog kick, a judge owl with gavel and red card, and handwritten gags.
 - Soundtrack rewritten in `mix.py`: every effect is synthesised (snores, phone buzz, ticking clock, hoots, walking bass, stamp, boings, bubbles, gavel, whistle). Same ElevenLabs voice clips, same timings: **0 additional ElevenLabs credits**.
 - Rebuilt `demo/film/dist/`.
+
+### 2026-12-09 — Film framing fix (Claude Code session)
+- User reported the video was badly framed. Frames pulled from the published MP4 showed the GitHub screenshots running off the right and bottom edges, side columns touching the edge, and panels under the subtitles.
+- Re-laid out every scene inside a safe area (96 px sides, subtitles band kept clear). Added `demo/film/framecheck.mjs`, which `make.sh` now runs before rendering. It passes: nothing stays outside the frame.
+
+### 2026-12-09 — Film switched to English (Claude Code session)
+- User asked to switch everything to English. Translated every on-screen text and gag (the mascot is now **Hoot**; GUILTY stamp; "an actual red herring" now lands as a real English pun), the voice-over script (`vo.tsv`; the French script is kept as `vo.fr.tsv`) and the subtitles (`dist/always-on-film.en.srt`).
+- English voice-over generated with ElevenLabs (Brian, `eleven_v4`, `en`): 1,158 characters, so about 2,300 of 10,000 free credits used in total. French clips moved to `voice-elevenlabs-fr/`; `make.sh` defaults to `voice-elevenlabs-en/`.
+- Render reliability: two orphan headless Chromes left by earlier runs were fighting over port 9335 and cut renders short. `cdp.mjs` now kills its Chrome on every exit path and aborts loudly if the connection drops.

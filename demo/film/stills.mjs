@@ -2,7 +2,7 @@ import { launch } from './cdp.mjs';
 import { writeFileSync, mkdirSync } from 'node:fs';
 const times = process.argv.slice(2).map(Number);
 mkdirSync(new URL('./stills/', import.meta.url), { recursive: true });
-const c = await launch(9334);
+const c = await launch();
 await c.send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
 const loaded = c.once('Page.loadEventFired');
 await c.send('Page.navigate', { url: new URL('./capture.html?capture', import.meta.url).href }); await loaded;

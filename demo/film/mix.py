@@ -120,7 +120,7 @@ for f in (220, 277.18, 329.63, 440):
 # --- voice-over on top ---
 starts = {'s1': 0, 's2': 10, 's3': 22, 's4': 30, 's5': 55, 's6': 68, 's7': 85, 's8': 100, 's9': 112}
 AT = 0.6
-texts = {l.split('\t')[0]: l.split('\t')[2] for l in open('vo.tsv', encoding='utf-8').read().splitlines() if l}
+texts = {l.split('\t')[0]: l.split('\t')[2] for l in open(__import__('os').environ.get('VO_TSV', 'vo.tsv'), encoding='utf-8').read().splitlines() if l}
 vo = {}
 for sid, st in starts.items():
     w = wave.open(f'vo/{sid}.wav')
@@ -130,7 +130,10 @@ for sid, st in starts.items():
     for i, v in enumerate(data):
         if a + i < N:
             buf[a + i] += 0.95 * v / 32768
-    shown = texts[sid].replace('quatre point huit point deux', '4.8.2').replace('P zéro', 'P0')  # subtitles show what the voice spells out
+    shown = texts[sid]  # subtitles show what the voice spells out
+    for spoken, written in (('four point eight point two', '4.8.2'), ('P zero', 'P0'), ('Three oh seven a.m.', '3:07 a.m.'),
+                            ('Two thousand four hundred', '2,400'), ('quatre point huit point deux', '4.8.2'), ('P zéro', 'P0')):
+        shown = shown.replace(spoken, written)
     vo[sid] = {'at': AT, 'd': round(n / SR, 2), 'text': shown}
 
 peak = max(abs(x) for x in buf)

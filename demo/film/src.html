@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Caveat:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap">
 <style>
-/* Layout: a fixed 1920×1080 night-shift stage, scaled to fit. Cast: a sleeping on-call engineer and Hulotte, the owl who watches prod. */
+/* Layout: a fixed 1920×1080 night-shift stage, scaled to fit. Cast: a sleeping on-call engineer and Hoot, the owl who watches prod. */
 :root {
   --night: #06080c;     /* stage background */
   --panel: #0d1219;     /* raised surfaces */
@@ -39,23 +39,23 @@ body.capture { padding: 0; }
 #bar { position: absolute; left: 0; bottom: 0; height: 6px; background: var(--agent); opacity: .55; }
 
 /* S1 / S9 bedroom */
-.room { position: absolute; left: 40px; top: 190px; width: 940px; height: 731px; }
-#s1 .clock { position: absolute; left: 1060px; top: 200px; font: 700 210px/1 var(--mono); color: var(--p0); letter-spacing: -.04em; font-variant-numeric: tabular-nums; text-shadow: 0 0 40px #ff453a66; }
+.room { position: absolute; left: 96px; top: 190px; width: 860px; height: 669px; }
+#s1 .clock { position: absolute; left: 1060px; top: 190px; font: 700 210px/1 var(--mono); color: var(--p0); letter-spacing: -.04em; font-variant-numeric: tabular-nums; text-shadow: 0 0 40px #ff453a66; }
 #s1 .stats { position: absolute; left: 1066px; top: 450px; display: grid; gap: 14px; font: 600 32px/1 var(--mono); color: var(--dim); }
 #s1 .stats span { color: var(--p0); }
-#s1 .big { position: absolute; left: 1060px; top: 640px; font: 800 72px/1.05 var(--display); width: 800px; }
-#s9 .t1 { position: absolute; left: 1060px; top: 270px; width: 840px; font: 800 84px/1.05 var(--display); text-wrap: balance; }
+#s1 .big { position: absolute; left: 1060px; top: 610px; font: 800 72px/1.05 var(--display); width: 760px; }
+#s9 .t1 { position: absolute; left: 1040px; top: 250px; width: 780px; font: 800 80px/1.05 var(--display); text-wrap: balance; }
 #s9 .t1 i { font-style: normal; color: var(--agent); }
-#s9 .t2 { position: absolute; left: 1064px; top: 730px; font: 600 26px/1.5 var(--mono); color: var(--dim); letter-spacing: .06em; }
+#s9 .t2 { position: absolute; left: 1044px; top: 760px; font: 600 26px/1.5 var(--mono); color: var(--dim); letter-spacing: .06em; }
 
 /* S2 conspiracy wall */
 #s2 .card { position: absolute; width: 660px; background: var(--panel); border: 1px solid var(--line); border-left: 6px solid var(--dim); border-radius: 10px; padding: 18px 24px; font: 600 27px/1.25 var(--body); }
 #s2 .card small { display: block; font: 400 19px/1.4 var(--mono); color: var(--dim); margin-bottom: 6px; }
 #s2 .card::before { content: ""; position: absolute; left: 50%; top: -9px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--p0); box-shadow: 0 2px 0 #0008; }
-#s2 .deps { position: absolute; left: 1040px; top: 150px; display: flex; flex-direction: column; gap: 6px; }
+#s2 .deps { position: absolute; left: 1100px; top: 150px; display: flex; flex-direction: column; gap: 6px; }
 #s2 .dep { font: 400 24px/1.5 var(--mono); color: var(--dim); white-space: pre; }
 #s2 .dep b { color: var(--ink); font-weight: 700; }
-#s2 .q { position: absolute; left: 1040px; top: 640px; font: 800 84px/1 var(--display); color: var(--p0); }
+#s2 .q { position: absolute; left: 1100px; top: 590px; width: 700px; font: 800 80px/1 var(--display); color: var(--p0); }
 #s2 svg.yarn { position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; }
 
 /* S3 reveal */
@@ -64,45 +64,45 @@ body.capture { padding: 0; }
 #s3 .sub { position: absolute; left: 0; right: 0; top: 690px; text-align: center; font: 400 42px/1 var(--body); color: var(--dim); }
 
 /* S4 investigation */
-#s4 .term { position: absolute; left: 72px; top: 130px; width: 980px; height: 800px; background: #080b10; border: 1px solid var(--line); border-radius: 14px; padding: 34px 36px; font: 400 25px/1.65 var(--mono); color: var(--dim); white-space: pre-wrap; }
+#s4 .term { position: absolute; left: 96px; top: 130px; width: 950px; height: 720px; background: #080b10; border: 1px solid var(--line); border-radius: 14px; padding: 34px 36px; font: 400 25px/1.65 var(--mono); color: var(--dim); white-space: pre-wrap; }
 #s4 .term .hl { color: var(--agent); } #s4 .term .ok { color: var(--ok); } #s4 .term .k { color: var(--ink); }
-#s4 .verdict { position: absolute; left: 1110px; top: 130px; width: 740px; height: 800px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 40px 44px; display: flex; flex-direction: column; gap: 26px; }
+#s4 .verdict { position: absolute; left: 1084px; top: 130px; width: 740px; height: 720px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 40px 44px; display: flex; flex-direction: column; gap: 26px; }
 #s4 .sev { flex: none; width: 190px; height: 140px; border-radius: 14px; display: grid; place-items: center; font: 800 104px/1 var(--display); color: var(--night); background: var(--line); }
 #s4 .vt { font: 800 38px/1.15 var(--display); }
 #s4 .row { display: grid; grid-template-columns: 170px 1fr; gap: 16px; font: 400 26px/1.35 var(--body); }
 #s4 .row b { font: 600 20px/1.9 var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: .12em; }
 #s4 .cmd { font: 700 28px/1 var(--mono); color: var(--night); background: var(--ok); border-radius: 10px; padding: 18px 22px; align-self: flex-start; }
-#s4 .stamp { position: absolute; left: 1515px; top: 585px; padding: 8px 20px; border: 8px solid var(--p0); border-radius: 12px; color: var(--p0); font: 800 54px/1 var(--display); letter-spacing: .04em; background: #ff453a14; }
+#s4 .stamp { position: absolute; left: 1490px; top: 585px; padding: 8px 20px; border: 8px solid var(--p0); border-radius: 12px; color: var(--p0); font: 800 54px/1 var(--display); letter-spacing: .04em; background: #ff453a14; }
 #s4 .mag { position: absolute; width: 130px; height: 130px; }
 
 /* S5 queue */
-#s5 .q { position: absolute; left: 160px; width: 1100px; height: 112px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; display: grid; grid-template-columns: 150px 1fr; align-items: center; transform-origin: center; }
+#s5 .q { position: absolute; left: 96px; width: 1060px; height: 112px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; display: grid; grid-template-columns: 150px 1fr; align-items: center; transform-origin: center; }
 #s5 .q .s { height: 100%; display: grid; place-items: center; font: 800 52px/1 var(--display); color: var(--night); border-radius: 12px 0 0 12px; }
 #s5 .q .t { padding: 0 30px; font: 600 30px/1.2 var(--body); }
 #s5 .q .t small { display: block; font: 400 21px/1.4 var(--mono); color: var(--dim); }
-#s5 .side { position: absolute; left: 1340px; width: 520px; font: 400 26px/1.4 var(--body); color: var(--dim); }
+#s5 .side { position: absolute; left: 1236px; width: 560px; font: 400 26px/1.4 var(--body); color: var(--dim); }
 #s5 .side b { display: block; font: 600 20px/1.6 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
 #s5 .strike { position: relative; color: var(--ink); }
 #s5 .strike::after { content: ""; position: absolute; left: 0; top: 52%; height: 4px; width: var(--w, 0%); background: var(--p0); }
-#s5 .bin { position: absolute; left: 1340px; top: 700px; width: 300px; height: 110px; border: 3px dashed var(--dim); border-radius: 14px; display: grid; place-items: center; font: 700 28px/1 var(--mono); color: var(--dim); letter-spacing: .14em; }
+#s5 .bin { position: absolute; left: 1236px; top: 690px; width: 300px; height: 110px; border: 3px dashed var(--dim); border-radius: 14px; display: grid; place-items: center; font: 700 28px/1 var(--mono); color: var(--dim); letter-spacing: .14em; }
 #s5 .fish { position: absolute; width: 150px; height: 80px; }
 
 /* S6 compliance */
-#s6 table { position: absolute; left: 72px; top: 150px; border-collapse: separate; border-spacing: 10px; font: 600 26px/1 var(--body); }
+#s6 table { position: absolute; left: 86px; top: 150px; border-collapse: separate; border-spacing: 10px; font: 600 26px/1 var(--body); }
 #s6 th { font: 600 22px/1.2 var(--mono); color: var(--dim); text-align: left; padding: 0 12px 6px; letter-spacing: .08em; text-transform: uppercase; }
 #s6 td.r { width: 420px; padding-right: 10px; color: var(--ink); }
 #s6 td.c { width: 250px; height: 82px; border-radius: 10px; text-align: center; font: 800 26px/1 var(--mono); color: var(--night); background: var(--line); }
-#s6 .count { position: absolute; left: 1350px; top: 150px; width: 520px; }
-#s6 .count .n { font: 800 230px/1 var(--display); color: var(--p0); font-variant-numeric: tabular-nums; }
-#s6 .count .l { font: 600 38px/1.15 var(--display); }
-#s6 .count .m { margin-top: 20px; font: 400 25px/1.4 var(--body); color: var(--dim); }
-#s6 .redcard { position: absolute; left: 1262px; top: 128px; width: 96px; height: 132px; border-radius: 10px; background: var(--p0); box-shadow: 0 16px 30px #000a; display: grid; place-items: end center; padding-bottom: 10px; font: 800 15px/1.1 var(--mono); color: var(--night); text-align: center; }
-#s6 .gavel { position: absolute; left: 1450px; top: 760px; width: 170px; height: 130px; transform-origin: 85% 70%; }
+#s6 .count { position: absolute; left: 1430px; top: 170px; width: 394px; }
+#s6 .count .n { font: 800 200px/1 var(--display); color: var(--p0); font-variant-numeric: tabular-nums; }
+#s6 .count .l { font: 600 34px/1.15 var(--display); }
+#s6 .count .m { margin-top: 18px; font: 400 23px/1.4 var(--body); color: var(--dim); }
+#s6 .redcard { position: absolute; left: 1318px; top: 120px; width: 88px; height: 120px; border-radius: 10px; background: var(--p0); box-shadow: 0 16px 30px #000a; display: grid; place-items: end center; padding-bottom: 10px; font: 800 15px/1.1 var(--mono); color: var(--night); text-align: center; }
+#s6 .gavel { position: absolute; left: 1420px; top: 700px; width: 170px; height: 130px; transform-origin: 85% 70%; }
 
 /* S7 proof */
-#s7 .shot { position: absolute; width: 1060px; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 40px 80px #000a; overflow: hidden; }
+#s7 .shot { position: absolute; width: 960px; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 40px 80px #000a; overflow: hidden; }
 #s7 .shot img { display: block; width: 100%; max-width: 100%; }
-#s7 .cap { position: absolute; left: 72px; top: 150px; width: 540px; }
+#s7 .cap { position: absolute; left: 96px; top: 150px; width: 520px; }
 #s7 .cap .h { font: 800 76px/1.02 var(--display); }
 #s7 .cap .u { margin-top: 30px; font: 600 24px/1.4 var(--mono); color: var(--agent); }
 
@@ -130,91 +130,91 @@ body.capture #start, body.started #start { display: none; }
 
 <div id="viewport"><div id="stage"><div id="cam">
   <div class="layer" id="s1">
-    <div class="chapter"><b>01</b> · l'alerte</div>
+    <div class="chapter"><b>01</b> · the alert</div>
     <div id="room1"></div>
     <div class="clock">03:07</div>
-    <div class="stats"><div>/checkout p99 <span>8,2 s</span></div><div>erreurs <span>+340 %</span></div><div>régions <span>us-east-1 · eu-west-2</span></div></div>
-    <div class="big" id="s1big">2 400 paiements bloqués.</div>
-    <div class="gag" id="s1gag" style="left:1064px; top:800px">… et l'astreinte ronfle.</div>
+    <div class="stats"><div>/checkout p99 <span>8.2 s</span></div><div>errors <span>+340 %</span></div><div>regions <span>us-east-1 · eu-west-2</span></div></div>
+    <div class="big" id="s1big">2,400 payments stuck.</div>
+    <div class="gag" id="s1gag" style="left:1064px; top:780px">… and on-call is snoring.</div>
   </div>
 
   <div class="layer" id="s2">
-    <div class="chapter"><b>02</b> · le chaos</div>
+    <div class="chapter"><b>02</b> · the chaos</div>
     <svg class="yarn" id="s2yarn" viewBox="0 0 1920 1080"></svg>
     <div id="s2cards"></div>
     <div class="deps" id="s2deps"></div>
-    <div class="q" id="s2q">Qui fait le lien&nbsp;?</div>
-    <div class="gag" id="s2gag" style="left:1046px; top:760px">(spoiler : personne, il est 3 h)</div>
+    <div class="q" id="s2q">Who connects the dots?</div>
+    <div class="gag" id="s2gag" style="left:1106px; top:775px">(spoiler: nobody. It's 3 a.m.)</div>
   </div>
 
   <div class="layer" id="s3">
     <div id="owl3"></div>
     <div class="title" id="s3title">Always-On <i>Ops Agent</i></div>
-    <div class="sub" id="s3sub">Un agent Claude qui veille, jour et nuit.</div>
-    <div class="gag" id="s3gag" style="left:1240px; top:250px; transform: rotate(-4deg)">← Hulotte, de garde<br>&nbsp;&nbsp;&nbsp;depuis toujours</div>
+    <div class="sub" id="s3sub">A Claude agent that keeps watch, day and night.</div>
+    <div class="gag" id="s3gag" style="left:1240px; top:250px; transform: rotate(-4deg)">← Hoot, on call<br>&nbsp;&nbsp;&nbsp;since forever</div>
   </div>
 
   <div class="layer" id="s4">
-    <div class="chapter"><b>03</b> · l'enquête</div>
+    <div class="chapter"><b>03</b> · the investigation</div>
     <div class="term" id="s4term"></div>
     <div id="owl4"></div>
     <svg class="mag" id="s4mag" viewBox="0 0 130 130"><circle cx="50" cy="50" r="34" fill="#8fd3ff1f" stroke="#c9d6e3" stroke-width="9"/><line x1="75" y1="75" x2="120" y2="120" stroke="#8a5a3c" stroke-width="14" stroke-linecap="round"/></svg>
     <div class="verdict">
       <div style="display:flex; gap:30px; align-items:center">
         <div class="sev" id="s4sev">?</div>
-        <div><div class="mono" style="color:var(--dim); font-size:22px">PROD-4521</div><div class="vt">NullPointerException au paiement</div></div>
+        <div><div class="mono" style="color:var(--dim); font-size:22px">PROD-4521</div><div class="vt">NullPointerException at checkout</div></div>
       </div>
-      <div class="row" id="s4r1"><b>Cause</b><span>Déploiement <span class="mono">payment-service v4.8.2</span> · commit 9f4a1c8</span></div>
-      <div class="row" id="s4r2"><b>Preuve</b><span>Panne 12 s après le déploiement. Fichiers modifiés = stack trace. Ligne 142 = bug connu du runbook.</span></div>
-      <div class="row" id="s4r3"><b>Confiance</b><span style="color:var(--ok); font-weight:600">Haute</span></div>
+      <div class="row" id="s4r1"><b>Cause</b><span>Deploy <span class="mono">payment-service v4.8.2</span> · commit 9f4a1c8</span></div>
+      <div class="row" id="s4r2"><b>Evidence</b><span>Outage 12 s after the deploy. Changed files = stack trace. Line 142 = known runbook bug.</span></div>
+      <div class="row" id="s4r3"><b>Confidence</b><span style="color:var(--ok); font-weight:600">High</span></div>
       <div class="cmd" id="s4cmd">rollback → v4.8.1</div>
-      <div class="row" id="s4r4"><b>Ne pas</b><span>Exécuter soi-même : l'agent recommande, l'astreinte valide.</span></div>
+      <div class="row" id="s4r4"><b>Don't</b><span>Run it yourself: the agent recommends, on-call approves.</span></div>
     </div>
-    <div class="stamp" id="s4stamp">COUPABLE</div>
-    <div class="gag" id="s4gag" style="left:120px; top:730px; transform: rotate(-2deg)">Coupable : payment-service v4.8.2.<br>Alibi : aucun.</div>
+    <div class="stamp" id="s4stamp">GUILTY</div>
+    <div class="gag" id="s4gag" style="left:140px; top:705px; transform: rotate(-2deg)">Guilty: payment-service v4.8.2.<br>Alibi: none.</div>
   </div>
 
   <div class="layer" id="s5">
-    <div class="chapter"><b>04</b> · le tri</div>
+    <div class="chapter"><b>04</b> · the triage</div>
     <div id="s5q"></div>
-    <div class="side" id="s5a" style="top:150px"><b style="color:var(--p1)">Même cause</b>PROD-4487 (Acme) : le flag <span class="mono">guest-checkout</span> activé 13 min avant expose le même bug.</div>
-    <div class="side" id="s5b" style="top:360px"><b style="color:var(--p0)">Fausse piste écartée</b><span class="strike" id="s5strike">frontend v12.4.1</span><br>simple texte de la page tarifs</div>
+    <div class="side" id="s5a" style="top:150px"><b style="color:var(--p1)">Same root cause</b>PROD-4487 (Acme): the <span class="mono">guest-checkout</span> flag, switched on 13 min earlier, exposes the same bug.</div>
+    <div class="side" id="s5b" style="top:360px"><b style="color:var(--p0)">Red herring dropped</b><span class="strike" id="s5strike">frontend v12.4.1</span><br>just a copy change on the pricing page</div>
     <svg class="fish" id="s5fish" viewBox="0 0 150 80"><path d="M10 40 Q60 0 110 40 Q60 80 10 40 Z" fill="#ff453a"/><path d="M106 40 L145 15 L138 40 L145 65 Z" fill="#ff453a"/><circle cx="36" cy="34" r="6" fill="#06080c"/><path d="M60 28 Q70 40 60 52" stroke="#06080c" stroke-width="4" fill="none"/></svg>
-    <div class="gag" id="s5gag" style="left:1350px; top:560px; font-size:40px">un vrai « red herring »</div>
+    <div class="gag" id="s5gag" style="left:1246px; top:560px; font-size:40px">an actual red herring</div>
     <div class="bin" id="s5bin">BACKLOG</div>
-    <div class="gag" id="s5gag2" style="left:1660px; top:720px; font-size:40px">hop.</div>
+    <div class="gag" id="s5gag2" style="left:1560px; top:715px; font-size:40px">yeet.</div>
   </div>
 
   <div class="layer" id="s6">
-    <div class="chapter"><b>05</b> · les contrats</div>
+    <div class="chapter"><b>05</b> · the contracts</div>
     <table id="s6t"></table>
-    <div class="redcard" id="s6card">CARTON<br>ROUGE</div>
-    <div class="count"><div class="n" id="s6n">0</div><div class="l">alertes GitHub ouvertes automatiquement</div><div class="m" id="s6m">Sirius Storage : 6 violations sur 7 règles. Chaque alerte cite la clause du contrat et la règle enfreinte.</div></div>
+    <div class="redcard" id="s6card">RED<br>CARD</div>
+    <div class="count"><div class="n" id="s6n">0</div><div class="l">GitHub alerts opened automatically</div><div class="m" id="s6m">Sirius Storage: 6 violations out of 7 rules. Each alert quotes the contract clause and the rule it breaks.</div></div>
     <div id="owl6"></div>
     <svg class="gavel" id="s6gavel" viewBox="0 0 170 130"><rect x="10" y="20" width="90" height="44" rx="10" fill="#8a5a3c"/><rect x="0" y="26" width="14" height="32" rx="4" fill="#6b4630"/><rect x="96" y="26" width="14" height="32" rx="4" fill="#6b4630"/><rect x="50" y="60" width="12" height="68" rx="6" fill="#6b4630" transform="rotate(-40 56 64)"/></svg>
   </div>
 
   <div class="layer" id="s7">
-    <div class="chapter"><b>06</b> · la preuve</div>
-    <div class="cap"><div class="h" id="s7h">Pas une maquette.</div><div class="u" id="s7u">github.com/Ronan-pdr/<br>always-on-agent</div></div>
-    <div class="gag" id="s7gag" style="left:76px; top:470px; width:520px; transform: rotate(-3deg)">Oui, c'est le hibou<br>qui a tout écrit. →</div>
+    <div class="chapter"><b>06</b> · the proof</div>
+    <div class="cap"><div class="h" id="s7h">Not a mock&#8209;up.</div><div class="u" id="s7u">github.com/Ronan-pdr/<br>always-on-agent</div></div>
+    <div class="gag" id="s7gag" style="left:100px; top:470px; width:520px; transform: rotate(-3deg)">Yes, the owl<br>wrote all of it. →</div>
     <div id="owl7"></div>
-    <div class="shot" id="s7a"><img alt="Issues GitHub ouvertes par l'agent" src="{{SHOT_findings}}"></div>
-    <div class="shot" id="s7b"><img alt="Détail d'une alerte de conformité" src="{{SHOT_issue7}}"></div>
-    <div class="shot" id="s7c"><img alt="Rapport de triage écrit par l'agent" src="{{SHOT_report}}"></div>
+    <div class="shot" id="s7a"><img alt="GitHub issues opened by the agent" src="{{SHOT_findings}}"></div>
+    <div class="shot" id="s7b"><img alt="A compliance alert in detail" src="{{SHOT_issue7}}"></div>
+    <div class="shot" id="s7c"><img alt="Triage report written by the agent" src="{{SHOT_report}}"></div>
   </div>
 
   <div class="layer" id="s8">
-    <div class="chapter"><b>07</b> · la confiance</div>
-    <div class="p" id="s8a" style="top:200px"><div class="i">01</div><div class="h">Chaque conclusion est sourcée.</div><div class="d">Horodatage, fichier, clause : la preuve est dans le ticket.<em>Le hibou cite ses sources.</em></div></div>
-    <div class="p" id="s8b" style="top:450px"><div class="i">02</div><div class="h">Il recommande. Vous décidez.</div><div class="d">Aucun rollback en production sans un humain.<em>Le hibou ne touche pas à la prod.</em></div></div>
-    <div class="p" id="s8c" style="top:700px"><div class="i">03</div><div class="h">Il tourne seul.</div><div class="d">Triage toutes les heures, audit chaque lundi.<em>Le hibou ne dort jamais.</em></div></div>
+    <div class="chapter"><b>07</b> · the trust</div>
+    <div class="p" id="s8a" style="top:200px"><div class="i">01</div><div class="h">Every conclusion is sourced.</div><div class="d">Timestamp, file, clause: the evidence is in the ticket.<em>The owl cites its sources.</em></div></div>
+    <div class="p" id="s8b" style="top:450px"><div class="i">02</div><div class="h">It recommends. You decide.</div><div class="d">No production rollback without a human.<em>The owl never touches prod.</em></div></div>
+    <div class="p" id="s8c" style="top:700px"><div class="i">03</div><div class="h">It runs on its own.</div><div class="d">Triage every hour, audit every Monday.<em>The owl never sleeps.</em></div></div>
   </div>
 
   <div class="layer" id="s9">
     <div id="room9"></div>
     <div id="owl9"></div>
-    <div class="t1" id="s9t">Laissez l'agent veiller.<br><i>Votre équipe peut dormir.</i></div>
+    <div class="t1" id="s9t">Let the agent keep watch.<br><i>Your team can sleep.</i></div>
     <div class="t2" id="s9s">ALWAYS-ON OPS AGENT · CLAUDE CODE ROUTINES</div>
   </div>
 </div>
@@ -222,13 +222,13 @@ body.capture #start, body.started #start { display: none; }
   <div id="bar"></div>
 </div></div>
 
-<button id="start" type="button">▶ Lancer le film<span>2:00 · son activé</span></button>
+<button id="start" type="button">▶ Play the film<span>2:00 · sound on</span></button>
 <div id="ctl">
   <button id="play" type="button">Pause</button>
-  <button id="restart" type="button">Revoir</button>
-  <input id="seek" type="range" min="0" max="120" step="0.1" value="0" aria-label="Position dans le film">
+  <button id="restart" type="button">Replay</button>
+  <input id="seek" type="range" min="0" max="120" step="0.1" value="0" aria-label="Position in the film">
   <span id="tc">0:00 / 2:00</span>
-  <button id="fs" type="button">Plein écran</button>
+  <button id="fs" type="button">Full screen</button>
 </div>
 <audio id="audio" preload="auto" src="{{AUDIO}}"></audio>
 
@@ -325,12 +325,12 @@ $('owl6').outerHTML = owlSVG('owl6', 'judge'); $('owl7').outerHTML = owlSVG('owl
 
 // ---------- content ----------
 const INC = [
-  ['PROD-4521', 'NullPointerException dans PaymentService', 80, 170, -4],
-  ['PROD-4487', 'Acme Corp : impossible de payer (2 400 utilisateurs)', 300, 320, 3],
-  ['PROD-4498', 'Connexion : erreurs 502 par fenêtres de 30 s', 70, 470, -2],
-  ['PROD-4519', 'Envois de photos lents dans l\'app mobile', 320, 620, 4],
-  ['PROD-4506', 'Jobs batch en parallèle dans le worker pool', 100, 770, -3]];
-$('s2cards').innerHTML = INC.map(([id, t], i) => `<div class="card" id="k${i}"><small>${id} · sévérité : —</small>${t}</div>`).join('');
+  ['PROD-4521', 'NullPointerException in PaymentService', 110, 160, -4],
+  ['PROD-4487', 'Acme Corp: checkout broken (2,400 users)', 330, 300, 3],
+  ['PROD-4498', 'Login: 502 errors in 30 s windows', 100, 445, -2],
+  ['PROD-4519', 'Slow photo uploads in the mobile app', 350, 590, 4],
+  ['PROD-4506', 'Parallel batch jobs in the worker pool', 130, 735, -3]];
+$('s2cards').innerHTML = INC.map(([id, t], i) => `<div class="card" id="k${i}"><small>${id} · severity: —</small>${t}</div>`).join('');
 const DEP = [['payment-service', 'v4.8.2', '05-19 14:04'], ['signing-service', 'v2.1.4', '05-17 11:22'], ['auth-service', 'v6.0.0', '05-14 08:15'],
   ['frontend', 'v12.4.1', '05-20 06:50'], ['tenant-config', 'v3.2.1', '05-20 07:12']];
 $('s2deps').innerHTML = '<div class="dep" style="color:var(--agent)">$ tail deploys/recent.json</div>' +
@@ -340,32 +340,32 @@ $('s2deps').innerHTML = '<div class="dep" style="color:var(--agent)">$ tail depl
 // red yarn: pins of cards ↔ deploy lines (a tangle, on purpose)
 const PIN = INC.map(([, , x, y]) => [x + 330, y - 2]);
 const DY = i => 150 + 36 * (i + 1) + 18;
-const YARN = [[PIN[0], [1030, DY(0)]], [PIN[1], [1030, DY(4)]], [PIN[2], [1030, DY(2)]], [PIN[3], [1030, DY(1)]], [PIN[4], [1030, DY(3)]],
-  [PIN[0], PIN[2]], [PIN[1], PIN[3]], [PIN[2], PIN[4]], [PIN[0], PIN[3]], [PIN[1], [1030, DY(3)]]];
+const YARN = [[PIN[0], [1090, DY(0)]], [PIN[1], [1090, DY(4)]], [PIN[2], [1090, DY(2)]], [PIN[3], [1090, DY(1)]], [PIN[4], [1090, DY(3)]],
+  [PIN[0], PIN[2]], [PIN[1], PIN[3]], [PIN[2], PIN[4]], [PIN[0], PIN[3]], [PIN[1], [1090, DY(3)]]];
 $('s2yarn').innerHTML = YARN.map(([a, b], i) => { const mx = (a[0] + b[0]) / 2, my = Math.max(a[1], b[1]) + 60;
   return `<path id="y${i}" d="M${a[0]} ${a[1]} Q${mx} ${my} ${b[0]} ${b[1]}" stroke="#ff453a" stroke-width="3" fill="none" opacity=".85"/>`; }).join('');
 
 const TERM = [
-  ['$ ops-agent triage', 'hl'], ['› lecture : 5 incidents · 5 déploiements · 3 runbooks', ''],
+  ['$ ops-agent triage', 'hl'], ['› reading: 5 incidents · 5 deploys · 3 runbooks', ''],
   ['› PROD-4521  NullPointerException', 'k'], ['    at PaymentService.java:142', ''],
-  ['› début des symptômes : 14:04:23', ''], ['› corrélation des déploiements…', ''],
-  ['    payment-service v4.8.2  14:04:11   Δ 12 s', 'ok'], ['      fichiers modifiés = frames de la stack ✔', 'ok'],
-  ['    signing-service v2.1.4  il y a 2 j  ✖ sans lien', ''], ['    auth-service v6.0.0     il y a 5 j  ✖ sans lien', ''],
-  ['› runbook payment-service-degraded §4', 'k'], ['    ligne 142 = bug connu « guest checkout »', ''],
-  ['› verdict : P0 · confiance haute', 'hl']];
+  ['› symptoms started: 14:04:23', ''], ['› correlating deploys…', ''],
+  ['    payment-service v4.8.2  14:04:11   Δ 12 s', 'ok'], ['      changed files = stack frames ✔', 'ok'],
+  ['    signing-service v2.1.4  2 days ago  ✖ unrelated', ''], ['    auth-service v6.0.0     5 days ago  ✖ unrelated', ''],
+  ['› runbook payment-service-degraded §4', 'k'], ['    line 142 = known "guest checkout" bug', ''],
+  ['› verdict: P0 · high confidence', 'hl']];
 const TERM_T = [0.3, 1.2, 2.2, 2.6, 3.2, 4.0, 4.6, 5.0, 5.4, 5.7, 6.2, 6.6, 7.2];
 
 const Q = [
-  ['P0', 'p0', 'PROD-4521 · NPE au paiement', 'rollback payment-service → v4.8.1'],
-  ['P1', 'p1', 'PROD-4487 · Acme ne peut plus payer', 'même bug · désactiver le flag (v3.2.0)'],
-  ['P2', 'p2', 'PROD-4498 · Connexion 502', 'pool de connexions saturé · runbook'],
-  ['P2', 'p2', 'PROD-4519 · Envois de photos lents', 'TTL d\'URL signée · accord sécurité requis'],
-  ['—', 'line', 'PROD-4506 · Jobs batch parallèles', 'pas un incident · au backlog']];
+  ['P0', 'p0', 'PROD-4521 · NPE at checkout', 'rollback payment-service → v4.8.1'],
+  ['P1', 'p1', 'PROD-4487 · Acme can\'t pay', 'same bug · turn the flag off (v3.2.0)'],
+  ['P2', 'p2', 'PROD-4498 · Login 502s', 'connection pool exhausted · runbook'],
+  ['P2', 'p2', 'PROD-4519 · Slow photo uploads', 'signed-URL TTL · security sign-off needed'],
+  ['—', 'line', 'PROD-4506 · Parallel batch jobs', 'not an incident · to the backlog']];
 $('s5q').innerHTML = Q.map((q, i) => `<div class="q" id="q${i}"><div class="s" style="background:var(--${q[1]}); ${q[1] === 'line' ? 'color:var(--dim)' : ''}">${q[0]}</div><div class="t">${q[2]}<small>${q[3]}</small></div></div>`).join('');
 
-const RULES = ['Résidence des données UE', 'Droit d\'audit', 'Résiliation', 'Plafond de responsabilité', 'Sous-traitants', 'Notification de fuite', 'Droit applicable'];
+const RULES = ['EU data residency', 'Audit rights', 'Termination', 'Liability cap', 'Subprocessors', 'Breach notification', 'Governing law'];
 const CELLS = [['x', 'o', 'x'], ['w', 'o', 'x'], ['o', 'o', 'x'], ['o', 'o', 'x'], ['x', 'o', 'x'], ['x', 'o', 'x'], ['o', 'o', 'l']];
-const CELL = { x: ['p0', 'VIOLATION'], w: ['p2', 'À SURVEILLER'], o: ['ok', 'OK'], l: ['legal', 'JURISTE'] };
+const CELL = { x: ['p0', 'VIOLATION'], w: ['p2', 'WATCH'], o: ['ok', 'OK'], l: ['legal', 'LEGAL'] };
 $('s6t').innerHTML = '<tr><th></th><th>Acme Data</th><th>Globex</th><th>Sirius</th></tr>' +
   RULES.map((r, i) => `<tr><td class="r">${r}</td>${CELLS[i].map((c, j) => `<td class="c" id="c${i}${j}"></td>`).join('')}</tr>`).join('');
 
@@ -419,7 +419,7 @@ const SCENE = {
       return `<span class="${cls}">${s.slice(0, Math.ceil(s.length * p))}</span>`; }).filter(Boolean);
     $('s4term').innerHTML = lines.join('\n') + `<span class="hl">${Math.floor(l * 2) % 2 ? '▍' : ' '}</span>`;
     // detective owl perched on the terminal, magnifier sweeping the line being read
-    place($('owl4'), 880, -12, 160);
+    place($('owl4'), 880, 24, 136);
     let li = 0; TERM_T.forEach((tt, i) => { if (l >= tt) li = i; });
     const reading = l < 7.4;
     pose('owl4', { look: reading ? [-.6, .9] : [.9, .3], blink: blinkAt(l, 3.1, 1.1), bob: Math.sin(l * 2.4) * 2, tilt: reading ? -6 : 4 });
@@ -444,14 +444,14 @@ const SCENE = {
       el.style.opacity = clamp(seg(l, .1 + i * .15, .6 + i * .15));
       if (i === 4) { // kicked into the backlog
         const k = clamp(seg(l, 7.3, 8.1)), arc = Math.sin(k * Math.PI) * -260;
-        el.style.transform = `translate(${k * 1230}px, ${k * (720 - to - 10) + arc}px) rotate(${k * 540}deg) scale(${1 - .78 * k})`;
+        el.style.transform = `translate(${k * 1120}px, ${k * (710 - to - 10) + arc}px) rotate(${k * 540}deg) scale(${1 - .78 * k})`;
         el.style.opacity = clamp(seg(l, .1 + i * .15, .6 + i * .15)) * (1 - clamp(seg(l, 8.0, 8.3)));
       } else el.style.transform = `scale(${1 + .05 * Math.max(0, 1 - Math.abs(l - 5.0 - i * .12) / .15)})`;
     });
     show($('s5a'), seg(l, .8, 1.4)); show($('s5b'), seg(l, 2.6, 3.2));
     $('s5strike').style.setProperty('--w', (100 * ease(seg(l, 3.1, 3.7))) + '%');
     const f = clamp(seg(l, 3.7, 6.2)), fish = $('s5fish');
-    place(fish, 1350 + f * 560, 470 + Math.sin(f * 18) * 14, 150, `rotate(${Math.cos(f * 18) * 10}deg) scaleX(-1)`);
+    place(fish, 1240 + f * 420, 470 + Math.sin(f * 18) * 14, 150, `rotate(${Math.cos(f * 18) * 10}deg) scaleX(-1)`);
     fish.style.opacity = clamp(seg(l, 3.6, 3.9)) * (1 - clamp(seg(l, 5.9, 6.2)));
     const g = $('s5gag'); g.style.opacity = clamp(seg(l, 3.9, 4.3)) * (1 - clamp(seg(l, 6.6, 7.0))); g.style.transform = 'rotate(-3deg)';
     const bin = $('s5bin'); bin.style.opacity = clamp(seg(l, 6.6, 7.1)); bin.style.transform = `scale(${1 + .08 * Math.max(0, 1 - Math.abs(l - 8.05) / .15)})`;
@@ -465,7 +465,7 @@ const SCENE = {
       el.style.boxShadow = j === 2 && l > 5.7 && c !== 'o' ? `0 0 ${18 + 10 * Math.sin(l * 5)}px ${C('p0')}99` : 'none';
     }));
     // judge owl + gavel: two knocks at 5.7 s and 6.0 s, then the red card
-    place($('owl6'), 1640, 700, 200);
+    place($('owl6'), 1630, 640, 190);
     pose('owl6', { look: l > 5.4 ? [-1, -.3] : [-.5, .2], blink: blinkAt(l, 3.4, 2), bob: Math.sin(l * 2) * 2, tilt: l > 5.6 && l < 6.4 ? -5 : 0 });
     const knock = t0 => { const p = seg(l, t0 - .18, t0); return p >= 0 && p <= 1 ? -40 * Math.sin(p * Math.PI / 2) : (l > t0 && l < t0 + .12 ? 0 : -40 * clamp(seg(l, t0 + .12, t0 + .3))); };
     const ang = l < 5.5 ? -40 : l < 5.85 ? knock(5.7) : knock(6.0);
@@ -479,11 +479,11 @@ const SCENE = {
   s7(l) {
     show($('s7h'), seg(l, .3, 1.0)); show($('s7u'), seg(l, 1.2, 1.8));
     const g = $('s7gag'); g.style.opacity = clamp(seg(l, 4.0, 4.6)); g.style.transform = `rotate(-3deg) translateY(${(1 - out(seg(l, 4.0, 4.6))) * 20}px)`;
-    place($('owl7'), 150, 690, 170);
+    place($('owl7'), 170, 660, 160);
     pose('owl7', { look: [1, .1], blink: blinkAt(l, 2.9, .4), wing: l > 4 && l < 6 ? 30 * Math.abs(Math.sin(l * 6)) : 3, bob: Math.sin(l * 3) * 3 });
     [['s7a', .6, 0], ['s7b', 4.2, 1], ['s7c', 8.4, 2]].forEach(([id, at, k]) => {
       const el = $(id), p = out(seg(l, at, at + 1.0));
-      el.style.left = (680 + k * 110 + (1 - p) * 600) + 'px'; el.style.top = (130 + k * 120) + 'px';
+      el.style.left = (680 + k * 70 + (1 - p) * 600) + 'px'; el.style.top = (120 + k * 70) + 'px';
       el.style.opacity = clamp(p); el.style.zIndex = k;
       el.style.transform = `perspective(1600px) rotateY(${-8 + 8 * p}deg) scale(${.98 + .02 * clamp(seg(l, at, at + 4))})`;
     });
@@ -491,7 +491,7 @@ const SCENE = {
   s8(l) { show($('s8a'), seg(l, .6, 1.3)); show($('s8b'), seg(l, 2.6, 3.3)); show($('s8c'), seg(l, 4.9, 5.6)); },
   s9(l) {
     roomPose('room9', l + 3, { buzz: 0, sleep: 1 });
-    place($('owl9'), 388, 362, 120);
+    place($('owl9'), 402, 330, 120);
     pose('owl9', { look: [Math.sin(l * .8) * .9, -.1], blink: 0, bob: Math.sin(l * 2) * 1.5 });
     show($('s9t'), seg(l, .3, 1.4), 40); show($('s9s'), seg(l, 2.2, 3.0));
   },
@@ -509,7 +509,7 @@ let playing = false, t0 = 0, base = 0;
 const now = () => playing ? (hasAudio ? audio.currentTime : base + (performance.now() - t0) / 1000) : base;
 function play() { if (now() >= DUR) seekTo(0); playing = true; t0 = performance.now(); $('play').textContent = 'Pause';
   if (hasAudio) { audio.currentTime = base; audio.play().catch(() => {}); } }
-function pause() { base = now(); playing = false; $('play').textContent = 'Lecture'; if (hasAudio) audio.pause(); }
+function pause() { base = now(); playing = false; $('play').textContent = 'Play'; if (hasAudio) audio.pause(); }
 function seekTo(x) { base = clamp(x, 0, DUR); t0 = performance.now(); if (hasAudio) audio.currentTime = base; renderAt(base); }
 function loop() { const t = now(); if (playing && t >= DUR) { pause(); base = DUR; }
   renderAt(t); $('seek').value = t; $('tc').textContent = `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')} / 2:00`;
