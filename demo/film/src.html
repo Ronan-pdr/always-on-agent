@@ -1,0 +1,396 @@
+<title>Always-On Ops Agent Film</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* Layout: a fixed 1920×1080 night-shift "war room" stage, scaled to fit; one scene layer per beat of the story. */
+:root {
+  --night: #06080c;     /* stage background */
+  --panel: #0d1219;     /* raised surfaces */
+  --line: #1c2633;      /* hairlines */
+  --ink: #e8edf3;       /* primary text */
+  --dim: #7d8a9a;       /* secondary text */
+  --agent: #8fd3ff;     /* the agent's voice: cyan */
+  --p0: #ff453a; --p1: #ff9f0a; --p2: #ffd60a; --ok: #32d74b; --legal: #bf8cff;
+  --display: "Bricolage Grotesque", "Avenir Next", "Helvetica Neue", sans-serif;
+  --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--night); color: var(--ink); font-family: var(--body); overflow: hidden;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0; }
+body.capture { padding: 0; }
+#viewport { position: fixed; inset: 0; display: grid; place-items: center; }
+#stage { position: relative; width: 1920px; height: 1080px; transform-origin: center; background: var(--night); overflow: hidden; flex: none; }
+.layer { position: absolute; inset: 0; opacity: 0; }
+.mono { font-family: var(--mono); }
+.disp { font-family: var(--display); }
+.chapter { position: absolute; left: 72px; top: 56px; font: 600 20px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
+.chapter b { color: var(--agent); font-weight: 700; }
+#subs { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); max-width: 1400px; text-align: center;
+  font: 500 34px/1.35 var(--body); color: var(--ink); text-wrap: balance; background: #06080cd9; border-radius: 14px; padding: 14px 30px; }
+#subs:empty { display: none; }
+#bar { position: absolute; left: 0; bottom: 0; height: 6px; background: var(--agent); opacity: .55; }
+
+/* S1 alert */
+#s1 .clock { position: absolute; left: 0; right: 0; top: 230px; text-align: center; font: 800 300px/1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+#s1 .glow { position: absolute; inset: 0; background: radial-gradient(60% 55% at 50% 45%, #ff453a55, transparent 70%); }
+#s1 .stats { position: absolute; left: 0; right: 0; top: 600px; display: flex; justify-content: center; gap: 56px; font: 600 34px/1 var(--mono); }
+#s1 .stats span { color: var(--p0); }
+#s1 .big { position: absolute; left: 0; right: 0; top: 700px; text-align: center; font: 800 76px/1.1 var(--display); }
+
+/* S2 chaos */
+#s2 .col { position: absolute; top: 150px; width: 820px; display: flex; flex-direction: column; gap: 16px; }
+#s2 .card { background: var(--panel); border: 1px solid var(--line); border-left: 6px solid var(--dim); border-radius: 10px; padding: 20px 26px; font: 600 28px/1.25 var(--body); }
+#s2 .card small { display: block; font: 400 20px/1.4 var(--mono); color: var(--dim); margin-bottom: 6px; }
+#s2 .dep { font: 400 24px/1.5 var(--mono); color: var(--dim); white-space: pre; }
+#s2 .dep b { color: var(--ink); font-weight: 700; }
+#s2 .q { position: absolute; left: 1000px; top: 690px; font: 800 84px/1 var(--display); color: var(--p0); }
+
+/* S3 reveal */
+#s3 .title { position: absolute; left: 0; right: 0; top: 380px; text-align: center; font: 800 150px/1 var(--display); letter-spacing: -.02em; }
+#s3 .title i { font-style: normal; color: var(--agent); }
+#s3 .sub { position: absolute; left: 0; right: 0; top: 580px; text-align: center; font: 400 42px/1 var(--body); color: var(--dim); }
+#s3 .ring { position: absolute; left: 50%; top: 455px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--agent); transform: translate(-50%, -50%); }
+
+/* S4 investigation */
+#s4 .term { position: absolute; left: 72px; top: 130px; width: 980px; height: 800px; background: #080b10; border: 1px solid var(--line); border-radius: 14px; padding: 34px 36px; font: 400 25px/1.65 var(--mono); color: var(--dim); white-space: pre-wrap; }
+#s4 .term .hl { color: var(--agent); } #s4 .term .ok { color: var(--ok); } #s4 .term .k { color: var(--ink); }
+#s4 .verdict { position: absolute; left: 1110px; top: 130px; width: 740px; height: 800px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 40px 44px; display: flex; flex-direction: column; gap: 26px; }
+#s4 .sev { width: 210px; height: 150px; border-radius: 14px; display: grid; place-items: center; font: 800 110px/1 var(--display); color: var(--night); background: var(--line); }
+#s4 .vt { font: 800 40px/1.15 var(--display); }
+#s4 .row { display: grid; grid-template-columns: 170px 1fr; gap: 16px; font: 400 26px/1.35 var(--body); }
+#s4 .row b { font: 600 20px/1.9 var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: .12em; }
+#s4 .cmd { font: 700 28px/1 var(--mono); color: var(--night); background: var(--ok); border-radius: 10px; padding: 18px 22px; align-self: flex-start; }
+#s4 .tl { position: absolute; left: 72px; top: 960px; width: 1778px; height: 4px; background: var(--line); }
+
+/* S5 queue */
+#s5 .q { position: absolute; left: 160px; width: 1100px; height: 112px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; display: grid; grid-template-columns: 150px 1fr; align-items: center; }
+#s5 .q .s { height: 100%; display: grid; place-items: center; font: 800 52px/1 var(--display); color: var(--night); border-radius: 12px 0 0 12px; }
+#s5 .q .t { padding: 0 30px; font: 600 30px/1.2 var(--body); }
+#s5 .q .t small { display: block; font: 400 21px/1.4 var(--mono); color: var(--dim); }
+#s5 .side { position: absolute; left: 1340px; width: 500px; font: 400 26px/1.4 var(--body); color: var(--dim); }
+#s5 .side b { display: block; font: 600 20px/1.6 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+#s5 .strike { position: relative; color: var(--ink); }
+#s5 .strike::after { content: ""; position: absolute; left: 0; top: 52%; height: 4px; width: var(--w, 0%); background: var(--p0); }
+
+/* S6 compliance */
+#s6 table { position: absolute; left: 72px; top: 150px; border-collapse: separate; border-spacing: 10px; font: 600 26px/1 var(--body); }
+#s6 th { font: 600 22px/1.2 var(--mono); color: var(--dim); text-align: left; padding: 0 12px 6px; letter-spacing: .08em; text-transform: uppercase; }
+#s6 td.r { width: 420px; padding-right: 10px; color: var(--ink); }
+#s6 td.c { width: 250px; height: 82px; border-radius: 10px; text-align: center; font: 800 26px/1 var(--mono); color: var(--night); background: var(--line); }
+#s6 .count { position: absolute; left: 1350px; top: 190px; width: 520px; }
+#s6 .count .n { font: 800 260px/1 var(--display); color: var(--p0); font-variant-numeric: tabular-nums; }
+#s6 .count .l { font: 600 40px/1.15 var(--display); }
+#s6 .count .m { margin-top: 26px; font: 400 26px/1.4 var(--body); color: var(--dim); }
+
+/* S7 proof */
+#s7 .shot { position: absolute; width: 1060px; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 40px 80px #000a; overflow: hidden; }
+#s7 .shot img { display: block; width: 100%; max-width: 100%; }
+#s7 .cap { position: absolute; left: 72px; top: 150px; width: 520px; }
+#s7 .cap .h { font: 800 76px/1.02 var(--display); }
+#s7 .cap .u { margin-top: 30px; font: 600 24px/1.4 var(--mono); color: var(--agent); }
+
+/* S8 trust */
+#s8 .p { position: absolute; left: 160px; width: 1600px; display: grid; grid-template-columns: 120px 1fr; align-items: baseline; }
+#s8 .p .i { font: 700 30px/1 var(--mono); color: var(--agent); }
+#s8 .p .h { font: 800 76px/1.05 var(--display); }
+#s8 .p .d { grid-column: 2; margin-top: 10px; font: 400 28px/1.4 var(--body); color: var(--dim); }
+
+/* S9 end */
+#s9 .t1 { position: absolute; left: 0; right: 0; top: 340px; text-align: center; font: 800 120px/1.05 var(--display); text-wrap: balance; }
+#s9 .t1 i { font-style: normal; color: var(--agent); }
+#s9 .t2 { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font: 600 30px/1.5 var(--mono); color: var(--dim); letter-spacing: .06em; }
+
+/* controls (hidden in capture) */
+#ctl { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; gap: 10px; align-items: center;
+  background: #0d1219e6; border: 1px solid var(--line); border-radius: 999px; padding: 8px 10px; font: 600 14px/1 var(--mono); color: var(--dim); transition: opacity .3s; }
+#ctl button { font: inherit; color: var(--ink); background: #1c2633; border: 0; border-radius: 999px; padding: 10px 16px; cursor: pointer; }
+#ctl button:focus-visible { outline: 2px solid var(--agent); outline-offset: 2px; }
+#ctl #play { background: var(--agent); color: var(--night); }
+#ctl input { width: min(320px, 40vw); accent-color: var(--agent); }
+body.idle #ctl { opacity: 0; }
+body.capture #ctl { display: none; }
+#start { position: fixed; inset: 0; display: grid; place-items: center; background: #06080cb3; cursor: pointer; border: 0; color: var(--ink); font: 800 40px/1.2 var(--display); }
+#start span { display: block; font: 400 18px/1.6 var(--mono); color: var(--dim); margin-top: 10px; }
+body.capture #start, body.started #start { display: none; }
+@media (prefers-reduced-motion: reduce) { #ctl { transition: none; } }
+</style>
+
+<div id="viewport"><div id="stage">
+  <div class="layer" id="s1">
+    <div class="glow"></div>
+    <div class="chapter"><b>01</b> · l'alerte</div>
+    <div class="clock" id="s1clock">03:07</div>
+    <div class="stats"><div>/checkout p99 <span>8,2 s</span></div><div>erreurs <span>+340 %</span></div><div>régions <span>us-east-1 · eu-west-2</span></div></div>
+    <div class="big" id="s1big">2 400 paiements bloqués.</div>
+  </div>
+
+  <div class="layer" id="s2">
+    <div class="chapter"><b>02</b> · le chaos</div>
+    <div class="col" style="left:72px" id="s2cards"></div>
+    <div class="col" style="left:1000px; gap:6px" id="s2deps"></div>
+    <div class="q" id="s2q">Qui fait le lien&nbsp;?</div>
+  </div>
+
+  <div class="layer" id="s3">
+    <div class="ring" id="s3ring"></div>
+    <div class="title" id="s3title">Always-On <i>Ops Agent</i></div>
+    <div class="sub" id="s3sub">Un agent Claude qui veille, jour et nuit.</div>
+  </div>
+
+  <div class="layer" id="s4">
+    <div class="chapter"><b>03</b> · l'enquête</div>
+    <div class="term" id="s4term"></div>
+    <div class="verdict">
+      <div style="display:flex; gap:30px; align-items:center">
+        <div class="sev" id="s4sev">?</div>
+        <div><div class="mono" style="color:var(--dim); font-size:22px">PROD-4521</div><div class="vt">NullPointerException au paiement</div></div>
+      </div>
+      <div class="row" id="s4r1"><b>Cause</b><span>Déploiement <span class="mono">payment-service v4.8.2</span> · commit 9f4a1c8</span></div>
+      <div class="row" id="s4r2"><b>Preuve</b><span>Panne 12 s après le déploiement. Fichiers modifiés = stack trace. Ligne 142 = bug connu du runbook.</span></div>
+      <div class="row" id="s4r3"><b>Confiance</b><span style="color:var(--ok); font-weight:600">Haute</span></div>
+      <div class="cmd" id="s4cmd">rollback → v4.8.1</div>
+      <div class="row" id="s4r4"><b>Ne pas</b><span>Exécuter soi-même : l'agent recommande, l'astreinte valide.</span></div>
+    </div>
+  </div>
+
+  <div class="layer" id="s5">
+    <div class="chapter"><b>04</b> · le tri</div>
+    <div id="s5q"></div>
+    <div class="side" id="s5a" style="top:180px"><b style="color:var(--p1)">Même cause</b>PROD-4487 (Acme) : le flag <span class="mono">guest-checkout</span> activé 13 min avant expose le même bug.</div>
+    <div class="side" id="s5b" style="top:420px"><b style="color:var(--p0)">Fausse piste écartée</b><span class="strike" id="s5strike">frontend v12.4.1</span><br>simple texte de la page tarifs</div>
+    <div class="side" id="s5c" style="top:640px"><b style="color:var(--dim)">Pas un incident</b>PROD-4506 est une demande de fonctionnalité : envoyée au backlog.</div>
+  </div>
+
+  <div class="layer" id="s6">
+    <div class="chapter"><b>05</b> · les contrats</div>
+    <table id="s6t"></table>
+    <div class="count"><div class="n" id="s6n">0</div><div class="l">alertes GitHub ouvertes automatiquement</div><div class="m" id="s6m">Sirius Storage : 6 violations sur 7 règles. Chaque alerte cite la clause du contrat et la règle enfreinte.</div></div>
+  </div>
+
+  <div class="layer" id="s7">
+    <div class="chapter"><b>06</b> · la preuve</div>
+    <div class="cap"><div class="h" id="s7h">Pas une maquette.</div><div class="u" id="s7u">github.com/Ronan-pdr/<br>always-on-agent</div></div>
+    <div class="shot" id="s7a"><img alt="Issues GitHub ouvertes par l'agent" src="{{SHOT_findings}}"></div>
+    <div class="shot" id="s7b"><img alt="Détail d'une alerte de conformité" src="{{SHOT_issue7}}"></div>
+    <div class="shot" id="s7c"><img alt="Rapport de triage écrit par l'agent" src="{{SHOT_report}}"></div>
+  </div>
+
+  <div class="layer" id="s8">
+    <div class="chapter"><b>07</b> · la confiance</div>
+    <div class="p" id="s8a" style="top:220px"><div class="i">01</div><div class="h">Chaque conclusion est sourcée.</div><div class="d">Horodatage, fichier, clause : la preuve est citée dans le ticket.</div></div>
+    <div class="p" id="s8b" style="top:470px"><div class="i">02</div><div class="h">Il recommande. Vous décidez.</div><div class="d">Aucun rollback, aucune modification en production sans un humain.</div></div>
+    <div class="p" id="s8c" style="top:720px"><div class="i">03</div><div class="h">Il tourne seul.</div><div class="d">Routines Claude Code : triage toutes les heures, audit chaque lundi.</div></div>
+  </div>
+
+  <div class="layer" id="s9">
+    <div class="t1" id="s9t">Laissez l'agent veiller.<br><i>Votre équipe peut dormir.</i></div>
+    <div class="t2" id="s9s">ALWAYS-ON OPS AGENT · CLAUDE CODE ROUTINES</div>
+  </div>
+
+  <div id="subs"></div>
+  <div id="bar"></div>
+</div></div>
+
+<button id="start" type="button">▶ Lancer le film<span>2:00 · son activé</span></button>
+<div id="ctl">
+  <button id="play" type="button">Pause</button>
+  <button id="restart" type="button">Revoir</button>
+  <input id="seek" type="range" min="0" max="120" step="0.1" value="0" aria-label="Position dans le film">
+  <span id="tc">0:00 / 2:00</span>
+  <button id="fs" type="button">Plein écran</button>
+</div>
+<audio id="audio" preload="auto" src="{{AUDIO}}"></audio>
+
+<script>
+(() => {
+const DUR = 120;
+const SC = [ // id, start, end, voice-over (start offset, text, duration from the real audio)
+  ['s1', 0, 10], ['s2', 10, 22], ['s3', 22, 30], ['s4', 30, 55], ['s5', 55, 68],
+  ['s6', 68, 85], ['s7', 85, 100], ['s8', 100, 112], ['s9', 112, 120]];
+const VO = {{VO}}; // {s1:{at, d, text}, ...}
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const out = x => 1 - Math.pow(1 - clamp(x), 3);
+const seg = (t, a, b) => (t - a) / (b - a);
+const show = (el, p, dy = 30) => { el.style.opacity = clamp(p); el.style.transform = `translateY(${(1 - out(p)) * dy}px)`; };
+const css = getComputedStyle(document.documentElement);
+const C = n => css.getPropertyValue('--' + n).trim();
+
+// ---------- static content built once ----------
+const INC = [
+  ['PROD-4521', 'NullPointerException dans PaymentService au paiement'],
+  ['PROD-4487', 'Acme Corp : impossible de payer (2 400 utilisateurs)'],
+  ['PROD-4498', 'Connexion : erreurs 502 par fenêtres de 30 s'],
+  ['PROD-4519', 'Envois de photos lents dans l\'app mobile'],
+  ['PROD-4506', 'Jobs batch en parallèle dans le worker pool']];
+$('s2cards').innerHTML = INC.map(([id, t]) => `<div class="card"><small>${id} · sévérité : —</small>${t}</div>`).join('');
+const DEP = [['payment-service', 'v4.8.2', '05-19 14:04'], ['signing-service', 'v2.1.4', '05-17 11:22'], ['auth-service', 'v6.0.0', '05-14 08:15'],
+  ['frontend', 'v12.4.1', '05-20 06:50'], ['tenant-config', 'v3.2.1', '05-20 07:12']];
+$('s2deps').innerHTML = '<div class="dep" style="color:var(--agent)">$ tail deploys/recent.json</div>' +
+  DEP.map(([s, v, d]) => `<div class="dep">${d}  <b>${s.padEnd(16)}</b>${v}</div>`).join('') +
+  '<div class="dep" style="margin-top:20px; color:var(--agent)">$ ls runbooks/</div>' +
+  ['auth-502-windows.md', 'cdn-upload-latency.md', 'payment-service-degraded.md'].map(r => `<div class="dep">${r}</div>`).join('');
+
+const TERM = [
+  ['$ ops-agent triage', 'hl'], ['› lecture : 5 incidents · 5 déploiements · 3 runbooks', ''],
+  ['› PROD-4521  NullPointerException', 'k'], ['    at PaymentService.java:142', ''],
+  ['› début des symptômes : 14:04:23', ''], ['› corrélation des déploiements…', ''],
+  ['    payment-service v4.8.2  14:04:11   Δ 12 s', 'ok'], ['      fichiers modifiés = frames de la stack ✔', 'ok'],
+  ['    signing-service v2.1.4  il y a 2 j  ✖ sans lien', ''], ['    auth-service v6.0.0     il y a 5 j  ✖ sans lien', ''],
+  ['› runbook payment-service-degraded §4', 'k'], ['    ligne 142 = bug connu « guest checkout »', ''],
+  ['› verdict : P0 · confiance haute', 'hl']];
+const TERM_T = [0.3, 1.2, 2.2, 2.6, 3.2, 4.0, 4.6, 5.0, 5.4, 5.7, 6.2, 6.6, 7.2];
+
+const Q = [ // severity, color var, title, sub, final slot
+  ['P0', 'p0', 'PROD-4521 · NPE au paiement', 'rollback payment-service → v4.8.1'],
+  ['P1', 'p1', 'PROD-4487 · Acme ne peut plus payer', 'même bug · désactiver le flag (v3.2.0)'],
+  ['P2', 'p2', 'PROD-4498 · Connexion 502', 'pool de connexions saturé · runbook'],
+  ['P2', 'p2', 'PROD-4519 · Envois de photos lents', 'TTL d\'URL signée · accord sécurité requis'],
+  ['—', 'line', 'PROD-4506 · Jobs batch parallèles', 'pas un incident · backlog']];
+$('s5q').innerHTML = Q.map((q, i) => `<div class="q" id="q${i}"><div class="s" style="background:var(--${q[1]}); ${q[1] === 'line' ? 'color:var(--dim)' : ''}">${q[0]}</div><div class="t">${q[2]}<small>${q[3]}</small></div></div>`).join('');
+
+const RULES = ['Résidence des données UE', 'Droit d\'audit', 'Résiliation', 'Plafond de responsabilité', 'Sous-traitants', 'Notification de fuite', 'Droit applicable'];
+const M = { // per rule: Acme, Globex, Sirius   x violation, w watch, o ok, l legal review
+  cells: [['x', 'o', 'x'], ['w', 'o', 'x'], ['o', 'o', 'x'], ['o', 'o', 'x'], ['x', 'o', 'x'], ['x', 'o', 'x'], ['o', 'o', 'l']] };
+const CELL = { x: ['p0', 'VIOLATION'], w: ['p2', 'À SURVEILLER'], o: ['ok', 'OK'], l: ['legal', 'JURISTE'] };
+$('s6t').innerHTML = '<tr><th></th><th>Acme Data</th><th>Globex</th><th>Sirius</th></tr>' +
+  RULES.map((r, i) => `<tr><td class="r">${r}</td>${M.cells[i].map((c, j) => `<td class="c" id="c${i}${j}"></td>`).join('')}</tr>`).join('');
+
+// ---------- render(t): everything is a pure function of time ----------
+function renderAt(t) {
+  t = clamp(t, 0, DUR);
+  for (const [id, a, b] of SC) {
+    const el = $(id), fade = 0.6;
+    const o = t < a || t > b ? 0 : Math.min(1, (t - a) / fade, (b - t) / fade);
+    el.style.opacity = id === 's1' && t < fade ? 1 : o;
+    el.style.visibility = o > 0 || (id === 's1' && t < fade) ? 'visible' : 'hidden';
+    if (o > 0 || id === 's1') SCENE[id](t - a);
+  }
+  // subtitles
+  let sub = '';
+  for (const [id, a] of SC) { const v = VO[id]; if (v && t >= a + v.at - .1 && t <= a + v.at + v.d + .4) sub = v.text; }
+  $('subs').textContent = sub;
+  $('bar').style.width = (t / DUR * 100) + '%';
+}
+const SCENE = {
+  s1(l) {
+    const pulse = .55 + .45 * Math.pow(Math.max(0, Math.sin(l * Math.PI * 1.6)), 6);
+    document.querySelector('#s1 .glow').style.opacity = pulse;
+    $('s1clock').style.color = l % 1 < .5 ? C('ink') : C('p0');
+    show(document.querySelector('#s1 .stats'), seg(l, 1.2, 2.2));
+    show($('s1big'), seg(l, 3.0, 3.8));
+  },
+  s2(l) {
+    [...$('s2cards').children].forEach((c, i) => show(c, seg(l, .2 + i * .45, .8 + i * .45), -60));
+    [...$('s2deps').children].forEach((c, i) => { c.style.opacity = clamp(seg(l, 1.8 + i * .22, 2.1 + i * .22)); });
+    show($('s2q'), seg(l, 7.6, 8.5));
+  },
+  s3(l) {
+    const r = out(seg(l, 0, 2.2));
+    const ring = $('s3ring'); ring.style.width = ring.style.height = (10 + r * 1700) + 'px'; ring.style.opacity = 1 - r;
+    const title = $('s3title'); title.style.opacity = clamp(seg(l, .5, 1.4)); title.style.letterSpacing = (0.12 - 0.14 * out(seg(l, .5, 2.4))) + 'em';
+    show($('s3sub'), seg(l, 2.0, 2.8));
+  },
+  s4(l) {
+    const lines = TERM.map(([s, cls], i) => {
+      const p = clamp(seg(l, TERM_T[i], TERM_T[i] + .35)); if (p <= 0) return '';
+      return `<span class="${cls}">${s.slice(0, Math.ceil(s.length * p))}</span>`;
+    }).filter(Boolean);
+    const cursor = Math.floor(l * 2) % 2 ? '▍' : ' ';
+    $('s4term').innerHTML = lines.join('\n') + `<span class="hl">${cursor}</span>`;
+    const flip = clamp(seg(l, 6.6, 7.0)), sev = $('s4sev');
+    sev.textContent = flip > .5 ? 'P0' : '?';
+    sev.style.background = flip > .5 ? C('p0') : C('line');
+    sev.style.transform = `rotateY(${flip < .5 ? flip * 180 : (1 - flip) * 180}deg) scale(${1 + .12 * Math.sin(clamp(seg(l, 7, 7.6)) * Math.PI)})`;
+    sev.style.boxShadow = flip > .5 ? `0 0 ${40 + 30 * Math.sin(l * 4)}px ${C('p0')}88` : 'none';
+    show($('s4r1'), seg(l, 7.4, 8.0)); show($('s4r2'), seg(l, 8.2, 8.8)); show($('s4r3'), seg(l, 9.0, 9.6));
+    show($('s4cmd'), seg(l, 13.0, 13.6)); show($('s4r4'), seg(l, 15.2, 15.8));
+  },
+  s5(l) {
+    // cards enter in arrival order, then sort into severity order
+    const arrival = [3, 0, 4, 1, 2]; // shuffled start slots
+    Q.forEach((q, i) => {
+      const el = $('q' + i), from = 170 + arrival[i] * 140, to = 170 + i * 140;
+      const s = ease(seg(l, 4.0 + i * .12, 5.2 + i * .12));
+      el.style.top = (from + (to - from) * s) + 'px';
+      el.style.opacity = clamp(seg(l, .1 + i * .15, .6 + i * .15)) * (i === 4 ? 1 - .55 * clamp(seg(l, 7.3, 7.9)) : 1);
+      el.style.transform = `translateX(${i === 4 ? 60 * clamp(seg(l, 7.3, 7.9)) : 0}px)`;
+    });
+    show($('s5a'), seg(l, .8, 1.4)); show($('s5b'), seg(l, 2.6, 3.2));
+    $('s5strike').style.setProperty('--w', (100 * ease(seg(l, 3.1, 3.8))) + '%');
+    show($('s5c'), seg(l, 7.3, 7.9));
+  },
+  s6(l) {
+    let red = 0;
+    M.cells.forEach((row, i) => row.forEach((c, j) => {
+      const at = 1.0 + (j * 7 + i) * .2, el = $(`c${i}${j}`), on = l >= at;
+      el.style.background = on ? C(CELL[c][0]) : C('line');
+      el.textContent = on ? CELL[c][1] : '';
+      el.style.transform = `scale(${on ? 1 + .1 * Math.max(0, 1 - (l - at) / .25) : .96})`;
+      if (on && (c === 'x' || c === 'l')) red++;
+      el.style.boxShadow = j === 2 && l > 5.7 && c !== 'o' ? `0 0 ${18 + 10 * Math.sin(l * 5)}px ${C('p0')}99` : 'none';
+    }));
+    const n = Math.round(10 * clamp(seg(l, 7.0, 9.0)));
+    $('s6n').textContent = n;
+    show(document.querySelector('#s6 .count'), seg(l, 6.6, 7.2));
+    show($('s6m'), seg(l, 9.2, 9.8));
+  },
+  s7(l) {
+    show($('s7h'), seg(l, .3, 1.0)); show($('s7u'), seg(l, 1.2, 1.8));
+    [['s7a', .6, 0], ['s7b', 4.2, 1], ['s7c', 8.4, 2]].forEach(([id, at, k]) => {
+      const el = $(id), p = out(seg(l, at, at + 1.0));
+      el.style.left = (640 + k * 110 + (1 - p) * 600) + 'px';
+      el.style.top = (130 + k * 120) + 'px';
+      el.style.opacity = clamp(p);
+      el.style.transform = `perspective(1600px) rotateY(${-8 + 8 * p}deg) scale(${.98 + .02 * clamp(seg(l, at, at + 4))})`;
+      el.style.zIndex = k;
+    });
+  },
+  s8(l) { show($('s8a'), seg(l, .6, 1.3)); show($('s8b'), seg(l, 2.6, 3.3)); show($('s8c'), seg(l, 4.9, 5.6)); },
+  s9(l) { show($('s9t'), seg(l, .3, 1.4), 40); show($('s9s'), seg(l, 2.2, 3.0)); },
+};
+
+// ---------- scale stage to window ----------
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  $('stage').style.transform = `scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+
+// ---------- capture mode: renderAt is driven externally ----------
+window.renderAt = renderAt;
+if (new URLSearchParams(location.search).has('capture')) { document.body.classList.add('capture'); renderAt(0); return; }
+
+// ---------- player ----------
+const audio = $('audio');
+const hasAudio = audio.getAttribute('src') && !audio.getAttribute('src').startsWith('{{');
+let playing = false, t0 = 0, base = 0;
+const now = () => playing ? (hasAudio ? audio.currentTime : base + (performance.now() - t0) / 1000) : base;
+function play() {
+  if (now() >= DUR) seekTo(0);
+  playing = true; t0 = performance.now(); $('play').textContent = 'Pause';
+  if (hasAudio) { audio.currentTime = base; audio.play().catch(() => {}); }
+}
+function pause() { base = now(); playing = false; $('play').textContent = 'Lecture'; if (hasAudio) audio.pause(); }
+function seekTo(x) { base = clamp(x, 0, DUR); t0 = performance.now(); if (hasAudio) audio.currentTime = base; renderAt(base); }
+function loop() {
+  const t = now();
+  if (playing && t >= DUR) { pause(); base = DUR; }
+  renderAt(t);
+  $('seek').value = t; $('tc').textContent = `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')} / 2:00`;
+  requestAnimationFrame(loop);
+}
+$('start').addEventListener('click', () => { document.body.classList.add('started'); play(); });
+$('play').addEventListener('click', () => playing ? pause() : play());
+$('restart').addEventListener('click', () => { seekTo(0); play(); });
+$('seek').addEventListener('input', e => seekTo(+e.target.value));
+$('fs').addEventListener('click', () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen?.())?.catch?.(() => {}); });
+addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); document.body.classList.add('started'); playing ? pause() : play(); } });
+let idle; addEventListener('pointermove', () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => playing && document.body.classList.add('idle'), 2200); });
+renderAt(0); requestAnimationFrame(loop);
+})();
+</script>

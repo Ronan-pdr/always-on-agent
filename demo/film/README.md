@@ -1,0 +1,36 @@
+# Demo film (2:00)
+
+A 2-minute pre-sales film of the Always-On Ops Agent, in French, with voice-over and subtitles.
+
+| Output | Where |
+|---|---|
+| Interactive web version (plays with sound, seekable) | https://claude.ai/artifact/3NwzeseMz414Db9f3UrubY (private to the repo owner until shared) |
+| MP4 1920×1080, 25 fps, H.264 + AAC | built locally by `./make.sh` into `out/` (not committed: ~100 MB) |
+
+## Storyboard
+
+| Time | Scene | What the viewer sees |
+|---|---|---|
+| 0:00 | 01 L'alerte | 03:07, checkout p99 8.2 s, errors +340 %, 2,400 payments blocked |
+| 0:10 | 02 Le chaos | 5 untriaged incidents, 5 deploys, 3 runbooks: who connects the dots? |
+| 0:22 | 03 Reveal | Always-On Ops Agent |
+| 0:30 | 03 L'enquête | Agent terminal correlates deploys; the card flips to **P0**; rollback → v4.8.1 |
+| 0:55 | 04 Le tri | Queue sorts itself: P0, P1 (same root cause), P2, P2, not an incident; red herring struck out |
+| 1:08 | 05 Les contrats | Contract × rule matrix fills in; Sirius goes red; counter reaches 10 GitHub alerts |
+| 1:25 | 06 La preuve | Real screenshots of this GitHub repo (issues, finding, triage report) |
+| 1:40 | 07 La confiance | Sourced conclusions · it recommends, you decide · it runs by itself |
+| 1:52 | End | "Laissez l'agent veiller. Votre équipe peut dormir." |
+
+Every figure in the film comes from the repo data (`issues/`, `deploys/`, `reports/`). The 03:07 clock is a dramatisation.
+
+## How it is built
+- `src.html`: the film. Everything on screen is a pure function of time (`renderAt(t)`), so it renders identically in the browser and frame by frame.
+- `vo.tsv`: voice-over script, one line per scene (`id`, slot seconds, text). Each line must stay ~1 s shorter than its slot.
+- `mix.py`: synthesises the soundtrack (heartbeat, reveal whoosh, P0 ping, matrix ticks, end chord) and mixes the voice-over; writes `vo.json` for subtitles.
+- `build.py`: inlines screenshots, subtitles and audio into `always-on-film.html`.
+- `frames.mjs` + `cdp.mjs`: headless Chrome renders 3,000 frames. `stills.mjs <t…>` renders single frames for review.
+- `encode.swift`: AVFoundation encodes the frames and audio into the MP4.
+- `shots.mjs`: re-captures the GitHub screenshots in `shots/`.
+
+## Better voice
+The default voice is macOS "Thomas". To use ElevenLabs (or a human recording), generate one clip per scene from `vo.tsv` (`s1`…`s9`, any format `afconvert` reads) into a folder and run `VOICE_DIR=that-folder ./make.sh`.
