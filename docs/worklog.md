@@ -87,3 +87,8 @@ Append-only. One line (or short block) per change: date, who, what, why, link.
 ### 2026-12-09 — ElevenLabs voice-over (Claude Code session)
 - After the user approved a budget of about 1,150 of 10,000 free credits, generated the 9 voice-over lines with ElevenLabs (premade voice Brian, `eleven_v4`, French). Only TTS was used: no music or sound effects, to protect the free quota.
 - Rebuilt the film with `VOICE_DIR=voice-elevenlabs ./make.sh` and replaced `demo/film/dist/` (MP4, HTML, SRT, soundtrack, voice clips). Source clips are committed in `demo/film/voice-elevenlabs/`, so rebuilding costs no credits.
+
+### 2026-12-09 — Fun cut of the demo film (Claude Code session)
+- User asked to make the demo fun. Added a mascot, **Hulotte** the night-watch owl (pure SVG, animated by time), a bedroom opening and ending with a snoring on-call engineer, a conspiracy wall with red yarn, a detective owl with a magnifier and a COUPABLE stamp, a literal red herring, a backlog kick, a judge owl with gavel and red card, and handwritten gags.
+- Soundtrack rewritten in `mix.py`: every effect is synthesised (snores, phone buzz, ticking clock, hoots, walking bass, stamp, boings, bubbles, gavel, whistle). Same ElevenLabs voice clips, same timings: **0 additional ElevenLabs credits**.
+- Rebuilt `demo/film/dist/`.
