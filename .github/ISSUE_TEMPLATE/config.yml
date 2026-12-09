@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How to work on this repo
+    url: https://github.com/Ronan-pdr/always-on-agent/blob/main/AGENTS.md
+    about: Read this before picking an issue.

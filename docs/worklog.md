@@ -1,0 +1,33 @@
+# Work log
+
+Append-only. One line (or short block) per change: date, who, what, why, link.
+
+## 2026-12-09 (Claude Code session, on behalf of Ronan-pdr)
+
+### Setup
+- Pointed local `origin` from `rosscrooke/always-on-agent` to the fork `Ronan-pdr/always-on-agent`. Same content, `main` in sync.
+- Looked for the official hackathon brief with the card list (A/B/C). It is not public. The seed README only names **Card C — Compliance Drift**. Decided to build two jobs that cover the data provided: incident triage (issues + deploys + runbooks) and compliance drift (contracts + policy).
+
+### Agent v1 (commit `0f72891`, pushed directly to `main` before protection existed)
+- `CLAUDE.md`: runtime rules (evidence, causal time correlation, non-incidents, duplicates, no production actions, security sign-off, idempotency, ambiguity → human).
+- `routines/incident-triage.md`, `routines/compliance-drift.md`: the routine prompts.
+- First triage run, done locally by applying the routine: filled `severity`/`labels`/`assignee`/`comments` in the 5 `issues/*.json`. Key conclusions:
+  - PROD-4521 **P0**: `payment-service v4.8.2` regression (deployed seconds before the symptoms; changed files match the stack trace; runbook names the line-142 NPE). Roll back to v4.8.1.
+  - PROD-4487 **P1**: same NPE reached through the `guest-checkout` flag enabled for Acme 13 min before. `frontend v12.4.1` is a red herring.
+  - PROD-4498 **P2**: DB pool exhaustion per runbook. `auth-service v6.0.0` came 2 days *after* the ticket, so it is not the cause.
+  - PROD-4519 **P2**, medium confidence: signed-URL TTL change, but intermittent onset predates the deploy. Restoring the TTL needs security sign-off.
+  - PROD-4506: feature request, not an incident.
+- First compliance run: `reports/2026-12-09-compliance-drift.md`. Sirius fails 6/7 rules (+1 legal review), Acme 3/7, Globex 0. Judgement calls documented in the report: Acme 60-day audit = *watch* (the policy's violation threshold is >90 days); California law = compliant; Malaysia law = needs legal review.
+- Enabled GitHub Issues on the fork (disabled by default on forks). Created labels `compliance`, `ops-agent`, `contract:*`, `needs-legal-review`.
+- Opened issues #1–#10, one per violation, deduped by title.
+
+### Cloud routines
+- Created `Ops incident triage` (hourly) and `Compliance drift` (Mondays 07:00 UTC) on environment `Default`, model `claude-sonnet-5-5`. Removed the connectors the API had auto-attached. Details: [routines.md](routines.md).
+- Manual test run of triage: success, "No new incidents" (idempotency confirmed).
+
+### Multi-agent structure (branch `chore/repo-structure`)
+- Labels: `agent-task`, `type:*`, `area:*`, `priority:*`, `status:*`, `type:finding`. Relabelled #1–#10 as `type:finding` + `area:compliance`.
+- Milestones: M1 — Demo ready, M2 — Production quality.
+- Backlog issues #11–#23, each with context, task, acceptance criteria, files in scope, branch slug and dependencies. Map and parallel lanes: [backlog.md](backlog.md). Tracking issue #24.
+- Added `AGENTS.md`, `.github/` (PR template, agent-task issue form, CODEOWNERS, `validate` workflow), `scripts/validate_data.py` (stdlib; tested positive and negative), `.gitignore`, and this `docs/` folder.
+- Branch protection on `main`: PR required, `data` check required, enforced for admins, linear history.

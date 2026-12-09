@@ -1,0 +1,38 @@
+name: Agent task
+description: A unit of work that one agent can pick up, finish in one PR, and verify.
+labels: ["agent-task", "status:ready"]
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Why this matters, what exists today.
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: Task
+      description: What to do, concretely.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Checkboxes a reviewer can verify.
+      value: "- [ ] "
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Files in scope
+      description: The only files the agent may change. Keeps parallel agents out of each other's way.
+    validations:
+      required: true
+  - type: input
+    id: depends
+    attributes:
+      label: Depends on
+      placeholder: "#11, #12 (or none)"
