@@ -1,9 +1,9 @@
-s1	10	Trois heures sept. Le paiement est en panne. Deux mille quatre cents paiements bloqués. Et votre astreinte dort.
-s2	12	Cinq incidents ouverts. Cinq déploiements récents. Trois procédures. Le temps qu'un humain fasse le lien, chaque minute coûte.
-s3	8	Voici l'Always-On Ops Agent. Un agent Claude qui veille, jour et nuit.
-s4	25	Il lit chaque incident, croise les déploiements, et suit vos runbooks. Verdict : P zéro. Le déploiement payment-service quatre point huit point deux, poussé douze secondes avant la panne, est en cause. Il propose le retour à la version précédente.
-s5	13	Il relie la panne d'Acme au même bug, écarte la fausse piste, classe chaque ticket par priorité, et repère celui qui n'est même pas un incident.
-s6	17	Chaque lundi, il audite vos contrats fournisseurs. Trois contrats, sept règles. Sirius en viole six. Dix alertes ouvertes automatiquement, clause à l'appui.
-s7	15	Ce n'est pas une maquette. Les tickets GitHub, les rapports, les commentaires : tout a été écrit par l'agent.
-s8	12	Chaque conclusion est sourcée. Il recommande, vous décidez. Et il tourne seul, sans que personne n'appuie sur un bouton.
-s9	8	Laissez l'agent veiller. Votre équipe, elle, peut dormir.
+s1	10	Three oh seven a.m. Checkout is down. Two thousand four hundred payments are stuck. And your on-call engineer is fast asleep.
+s2	12	Five open incidents. Five recent deploys. Three runbooks. By the time a human connects the dots, every minute costs money.
+s3	8	Meet the Always-On Ops Agent. A Claude agent that keeps watch, day and night.
+s4	25	It reads every incident, cross-checks every deploy, and follows your runbooks. Verdict: P zero. Payment-service four point eight point two, shipped twelve seconds before the outage, is the culprit. It recommends rolling back to the previous version.
+s5	13	It links Acme's outage to the same bug, drops the red herring, ranks every ticket by priority, and spots the one that isn't even an incident.
+s6	17	Every Monday, it audits your vendor contracts. Three contracts, seven rules. Sirius breaks six. Ten GitHub alerts, opened automatically, each one quoting the clause.
+s7	15	This is not a mock-up. The GitHub tickets, the reports, the comments: every word was written by the agent.
+s8	12	Every conclusion is sourced. It recommends, you decide. And it runs on its own, with nobody pressing a button.
+s9	8	Let the agent keep watch. Your team can finally sleep.

@@ -1,0 +1,35 @@
+1
+00:00:00,600 --> 00:00:09,590
+3:07 a.m. Checkout is down. 2,400 payments are stuck. And your on-call engineer is fast asleep.
+
+2
+00:00:10,600 --> 00:00:20,250
+Five open incidents. Five recent deploys. Three runbooks. By the time a human connects the dots, every minute costs money.
+
+3
+00:00:22,600 --> 00:00:28,490
+Meet the Always-On Ops Agent. A Claude agent that keeps watch, day and night.
+
+4
+00:00:30,600 --> 00:00:47,270
+It reads every incident, cross-checks every deploy, and follows your runbooks. Verdict: P0. Payment-service 4.8.2, shipped twelve seconds before the outage, is the culprit. It recommends rolling back to the previous version.
+
+5
+00:00:55,600 --> 00:01:05,400
+It links Acme's outage to the same bug, drops the red herring, ranks every ticket by priority, and spots the one that isn't even an incident.
+
+6
+00:01:08,600 --> 00:01:21,430
+Every Monday, it audits your vendor contracts. Three contracts, seven rules. Sirius breaks six. Ten GitHub alerts, opened automatically, each one quoting the clause.
+
+7
+00:01:25,600 --> 00:01:33,710
+This is not a mock-up. The GitHub tickets, the reports, the comments: every word was written by the agent.
+
+8
+00:01:40,600 --> 00:01:49,200
+Every conclusion is sourced. It recommends, you decide. And it runs on its own, with nobody pressing a button.
+
+9
+00:01:52,600 --> 00:01:57,130
+Let the agent keep watch. Your team can finally sleep.
