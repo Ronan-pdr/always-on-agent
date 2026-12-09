@@ -71,3 +71,8 @@ Append-only. One line (or short block) per change: date, who, what, why, link.
 ### 2026-12-09 — Pre-sales demo film (Claude Code session)
 - Added `demo/film/`: a 2:00 French pre-sales film (9 scenes, voice-over, subtitles, synthesized soundtrack) built from repo data plus real GitHub screenshots. Rebuild with `demo/film/make.sh` (macOS say/afconvert/swift, Node, Chrome; no downloads). The MP4 is built locally and not committed (~100 MB). Interactive version: https://claude.ai/artifact/3NwzeseMz414Db9f3UrubY.
 - Voice is macOS "Thomas" for now; `VOICE_DIR=… ./make.sh` swaps in ElevenLabs or human clips. Serves as the backup video for #17.
+
+### 2026-12-09 — Demo film published in the repo (Claude Code session)
+- User rule: nothing may live only on a laptop. Committed the built deliverables to `demo/film/dist/`: MP4 (47 MB), standalone HTML film, French SRT subtitles, soundtrack, per-scene voice-over clips, contact sheet. Frames (3,000 JPEGs) are not stored; `make.sh` regenerates them.
+- Root README links the film.
+
