@@ -1,0 +1,85 @@
+{
+  "as_of": "2026-12-09",
+  "alert_window_days": 90,
+  "contracts": [
+    {
+      "contract": "globex-messaging",
+      "vendor": "Globex Messaging Inc.",
+      "effective": "2026-01-15",
+      "initial_term_months": 12,
+      "renewal_term_months": null,
+      "non_renewal_notice_days": null,
+      "termination_for_convenience": {
+        "allowed": true,
+        "notice_days": 60
+      },
+      "current_term_end": "2027-01-15",
+      "next_deadline": {
+        "date": "2027-01-15",
+        "kind": "expiry",
+        "days_left": 37,
+        "action": "Contract expires on 2027-01-15 with no renewal clause: renew, replace or wind down before then."
+      },
+      "alert": true,
+      "evidence": {
+        "term": "This Agreement runs for 12 months.",
+        "convenience": "The customer may terminate for convenience on 60 days' written notice."
+      },
+      "unparsed": []
+    },
+    {
+      "contract": "acme-data-platform",
+      "vendor": "Acme Data Platform Ltd.",
+      "effective": "2025-09-01",
+      "initial_term_months": 36,
+      "renewal_term_months": 12,
+      "non_renewal_notice_days": 120,
+      "termination_for_convenience": {
+        "allowed": true,
+        "notice_days": 90
+      },
+      "current_term_end": "2028-09-01",
+      "next_deadline": {
+        "date": "2028-05-04",
+        "kind": "non-renewal notice",
+        "days_left": 512,
+        "action": "Send non-renewal notice by 2028-05-04, or the contract auto-renews for 1 year(s) until 2029-09-01."
+      },
+      "alert": false,
+      "evidence": {
+        "term": "This Agreement runs for an initial 3-year term and renews automatically for successive 1-year terms unless either party gives notice of non-renewal not less than 120 days before the end of the then-current term.",
+        "renewal": "This Agreement runs for an initial 3-year term and renews automatically for successive 1-year terms unless either party gives notice of non-renewal not less than 120 days before the end of the then-current term.",
+        "notice": "This Agreement runs for an initial 3-year term and renews automatically for successive 1-year terms unless either party gives notice of non-renewal not less than 120 days before the end of the then-current term.",
+        "convenience": "Termination for convenience is permitted by either party on 90 days' written notice."
+      },
+      "unparsed": []
+    },
+    {
+      "contract": "sirius-storage",
+      "vendor": "Sirius Storage SDN BHD",
+      "effective": "2025-11-12",
+      "initial_term_months": 60,
+      "renewal_term_months": 60,
+      "non_renewal_notice_days": 365,
+      "termination_for_convenience": {
+        "allowed": false,
+        "notice_days": null
+      },
+      "current_term_end": "2030-11-12",
+      "next_deadline": {
+        "date": "2029-11-12",
+        "kind": "non-renewal notice",
+        "days_left": 1069,
+        "action": "Send non-renewal notice by 2029-11-12, or the contract auto-renews for 5 year(s) until 2035-11-12."
+      },
+      "alert": false,
+      "evidence": {
+        "term": "This Agreement has an initial term of 5 years and renews automatically for successive 5-year terms unless either party gives notice of non-renewal at least 365 days before the end of the then-current term.",
+        "renewal": "This Agreement has an initial term of 5 years and renews automatically for successive 5-year terms unless either party gives notice of non-renewal at least 365 days before the end of the then-current term.",
+        "notice": "This Agreement has an initial term of 5 years and renews automatically for successive 5-year terms unless either party gives notice of non-renewal at least 365 days before the end of the then-current term.",
+        "convenience": "Termination for convenience is not permitted during the initial term."
+      },
+      "unparsed": []
+    }
+  ]
+}
