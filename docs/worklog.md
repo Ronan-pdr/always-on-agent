@@ -64,3 +64,6 @@ Append-only. One line (or short block) per change: date, who, what, why, link.
 
 ### Evals in CI (Antigravity, #14)
 - Added `evals` job running `python3 scripts/eval.py` to `.github/workflows/validate.yml` on every PR and push to `main`.
+
+### Mirror P0/P1 incidents to GitHub Issues (Antigravity, #16)
+- Extended `routines/incident-triage.md` and `CLAUDE.md` to mirror open P0/P1 incidents as idempotent GitHub Issues (`[Incident] <ID> — <title>`, labels `incident`, `P0`/`P1`, `ops-agent`) and auto-close them when resolved. Created issues #36 (`PROD-4487`) and #37 (`PROD-4521`).
