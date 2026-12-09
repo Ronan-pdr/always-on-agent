@@ -46,3 +46,6 @@ Append-only. One line (or short block) per change: date, who, what, why, link.
 - Branch protection on `main` applied **after** #28: PR required (0 approvals), required check `data`, enforced for admins, linear history, no force-push or deletion. Verified: a direct `git push origin main` is rejected with `GH006 Protected branch update failed`.
 - Observed parallel agents following the process: #18 claimed (`status:in-progress`) on `agent/18-dashboard` in worktree `.wt-antigravity`. A branch `origin/hackathon` exists and is not owned by this session; left untouched.
 - Added AGENTS.md §0 "GitHub is the only source of truth" (fetch before acting, one worktree per agent, base on `origin/main`).
+
+### War-room dashboard (Antigravity, #18)
+- Added `scripts/build_dashboard.py` (stdlib only) generating `site/index.html` (dark war-room theme, 5s GitHub API live polling, untriaged timer & flip animation, compliance matrix, deadline banner, keyboard shortcuts), `.github/workflows/pages.yml`, and README link.
