@@ -124,28 +124,59 @@ def load_latest_compliance() -> dict:
     return parsed
 
 
-def load_deadlines() -> list[dict]:
+def normalize_deadlines_payload(data: object) -> list[dict] | None:
+    """Normalize #21's reports/deadlines.json (`contracts[]`) or legacy `deadlines[]`."""
+    raw_items = None
+    if isinstance(data, dict) and isinstance(data.get("contracts"), list):
+        raw_items = data["contracts"]
+    elif isinstance(data, dict) and isinstance(data.get("deadlines"), list):
+        raw_items = data["deadlines"]
+    elif isinstance(data, list):
+        raw_items = data
+    if raw_items is None:
+        return None
+
+    normalized: list[dict] = []
+    for item in raw_items:
+        if not isinstance(item, dict):
+            continue
+        nd = item.get("next_deadline") if isinstance(item.get("next_deadline"), dict) else {}
+        normalized.append({
+            "vendor": item.get("vendor") or item.get("contract") or "Unknown vendor",
+            "contract_file": item.get("contract_file") or item.get("contract") or "",
+            "term_end": item.get("current_term_end") or item.get("term_end") or "",
+            "notice_deadline": nd.get("date") or item.get("notice_deadline") or item.get("current_term_end") or item.get("term_end") or "",
+            "days_left": nd.get("days_left"),
+            "kind": nd.get("kind") or "",
+            "alert": bool(item.get("alert", False)),
+            "note": nd.get("action") or item.get("note") or "",
+        })
+    return normalized
+
+
+def load_deadlines() -> tuple[list[dict], str]:
     path = ROOT / "reports" / "deadlines.json"
     if path.exists():
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
-            if isinstance(data, list):
-                return data
-            if isinstance(data, dict) and isinstance(data.get("deadlines"), list):
-                return data["deadlines"]
+            parsed = normalize_deadlines_payload(data)
+            if parsed is not None:
+                return parsed, "reports/deadlines.json"
         except (OSError, json.JSONDecodeError):
             pass
-    return DEFAULT_DEADLINES
+    return DEFAULT_DEADLINES, "fallback"
 
 
 def build_snapshot() -> dict:
+    deadlines, deadlines_source = load_deadlines()
     return {
         "repo": REPO_SLUG,
         "built_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "incidents": load_incidents(),
         "deploys": load_deploys(),
         "compliance": load_latest_compliance(),
-        "deadlines": load_deadlines(),
+        "deadlines": deadlines,
+        "deadlines_source": deadlines_source,
     }
 
 
@@ -750,6 +781,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       incidents: SNAPSHOT.incidents || [],
       compliance: SNAPSHOT.compliance || { vendors: [], rows: [] },
       deadlines: SNAPSHOT.deadlines || [],
+      deadlinesSource: SNAPSHOT.deadlines_source || "fallback",
       openPrs: [],
       ghIssues: [],
       lastPoll: null,
@@ -809,22 +841,47 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       return Math.ceil((target - now) / (1000 * 60 * 60 * 24));
     }
 
+    function normalizeDeadlinesPayload(dl) {
+      const raw = (dl && Array.isArray(dl.contracts)) ? dl.contracts
+        : (dl && Array.isArray(dl.deadlines)) ? dl.deadlines
+        : Array.isArray(dl) ? dl : null;
+      if (!raw) return null;
+      return raw.map(item => {
+        const nd = (item && typeof item.next_deadline === "object" && item.next_deadline) || {};
+        return {
+          vendor: item.vendor || item.contract || "Unknown vendor",
+          term_end: item.current_term_end || item.term_end || "",
+          notice_deadline: nd.date || item.notice_deadline || item.current_term_end || item.term_end || "",
+          days_left: typeof nd.days_left === "number" ? nd.days_left : null,
+          kind: nd.kind || "",
+          alert: Boolean(item.alert),
+          note: nd.action || item.note || "",
+        };
+      });
+    }
+
     function renderDeadlineBanner() {
       const el = document.getElementById("deadlineBanner");
       if (!state.deadlines || state.deadlines.length === 0) {
         el.classList.add("hidden");
         return;
       }
-      const sorted = [...state.deadlines].sort((a, b) =>
-        (a.notice_deadline || a.term_end || "").localeCompare(b.notice_deadline || b.term_end || "")
-      );
+      const sorted = [...state.deadlines].sort((a, b) => {
+        if (Boolean(b.alert) !== Boolean(a.alert)) return b.alert ? 1 : -1;
+        return (a.notice_deadline || a.term_end || "").localeCompare(b.notice_deadline || b.term_end || "");
+      });
       const next = sorted[0];
       const dateStr = next.notice_deadline || next.term_end;
-      const days = computeDaysUntil(dateStr);
+      const days = typeof next.days_left === "number" ? next.days_left : computeDaysUntil(dateStr);
+      const isFallback = state.deadlinesSource !== "reports/deadlines.json";
+      const sourceBadge = isFallback
+        ? `<span class="tag" style="border-color: var(--p1); color: var(--p1);">FALLBACK DATA</span>`
+        : `<span class="tag" style="border-color: var(--ok); color: var(--ok);">LIVE: reports/deadlines.json</span>`;
       el.classList.remove("hidden");
       el.innerHTML = `
         <div>
           <span class="tag">Proactive Deadline Watch</span>
+          &nbsp;${sourceBadge}
           &nbsp;<strong>${escapeHtml(next.vendor)}</strong> contract expires <strong>${escapeHtml(dateStr)}</strong>
           (${days >= 0 ? days + " days from now" : Math.abs(days) + " days overdue"}) — ${escapeHtml(next.note || "")}
         </div>
@@ -1046,12 +1103,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           }
         }
 
-        // Optional live deadlines.json
+        // Optional live deadlines.json (#21 producer schema: contracts[])
         const dlRes = await fetch(`https://raw.githubusercontent.com/${REPO}/main/reports/deadlines.json?t=${Date.now()}`);
         if (dlRes.ok) {
           const dl = await dlRes.json();
-          if (Array.isArray(dl)) state.deadlines = dl;
-          else if (dl && Array.isArray(dl.deadlines)) state.deadlines = dl.deadlines;
+          const parsed = normalizeDeadlinesPayload(dl);
+          if (parsed && parsed.length > 0) {
+            state.deadlines = parsed;
+            state.deadlinesSource = "reports/deadlines.json";
+          }
         }
 
         state.lastPoll = new Date();
