@@ -1,67 +1,105 @@
 #!/usr/bin/env python3
-"""Validate the synthetic data files (issues/*.json, deploys/recent.json).
+"""Validate synthetic data files against schemas/incident.schema.json and schemas/deploys.schema.json.
 
-Stdlib only so it runs anywhere (CI, cloud routines, laptops).
+Stdlib only so it runs anywhere (CI, cloud routines, laptops) without pip installs.
 Exit code 1 and one line per problem when something is wrong.
 """
+from __future__ import annotations
+
 import json
 import pathlib
 import sys
+from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SEVERITIES = {None, "P0", "P1", "P2", "P3"}
-INCIDENT_KEYS = {"id", "title", "status", "severity", "labels", "assignee",
-                 "opened_at", "reporter", "body", "comments"}
-COMMENT_KEYS = {"author", "created_at", "body"}
-DEPLOY_KEYS = {"service", "version", "deployed_at", "deployed_by", "commit",
-               "summary", "files_changed", "rollback_available", "last_known_good"}
+SCHEMAS_DIR = ROOT / "schemas"
 
 
-def load(path, errors):
+def _type_matches(value: Any, expected: str) -> bool:
+    if expected == "null":
+        return value is None
+    if expected == "boolean":
+        return isinstance(value, bool)
+    if expected == "integer":
+        return isinstance(value, int) and not isinstance(value, bool)
+    if expected == "number":
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    if expected == "string":
+        return isinstance(value, str)
+    if expected == "array":
+        return isinstance(value, list)
+    if expected == "object":
+        return isinstance(value, dict)
+    return True
+
+
+def validate_against_schema(value: Any, schema: dict, path_label: str, errors: list[str]) -> None:
+    expected_type = schema.get("type")
+    if expected_type is not None:
+        types = expected_type if isinstance(expected_type, list) else [expected_type]
+        if not any(_type_matches(value, t) for t in types):
+            errors.append(f"{path_label}: expected type {types}, got {type(value).__name__}")
+            return
+
+    if "enum" in schema and value not in schema["enum"]:
+        errors.append(f"{path_label}: value {value!r} not in enum {schema['enum']}")
+
+    if isinstance(value, str) and "minLength" in schema and len(value) < schema["minLength"]:
+        errors.append(f"{path_label}: string length < {schema['minLength']}")
+
+    if isinstance(value, dict):
+        required = schema.get("required", [])
+        missing = [k for k in required if k not in value]
+        if missing:
+            errors.append(f"{path_label}: missing required keys {sorted(missing)}")
+
+        props = schema.get("properties", {})
+        if schema.get("additionalProperties") is False:
+            extra = sorted(set(value.keys()) - set(props.keys()))
+            if extra:
+                errors.append(f"{path_label}: unexpected keys {extra}")
+
+        for key, subschema in props.items():
+            if key in value:
+                validate_against_schema(value[key], subschema, f"{path_label}.{key}", errors)
+
+    if isinstance(value, list) and "items" in schema:
+        item_schema = schema["items"]
+        for i, item in enumerate(value):
+            validate_against_schema(item, item_schema, f"{path_label}[{i}]", errors)
+
+
+def load_json(path: pathlib.Path, errors: list[str]) -> Any:
     try:
-        return json.loads(path.read_text())
+        return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as e:
         errors.append(f"{path.relative_to(ROOT)}: invalid JSON ({e})")
         return None
 
 
-def check_incident(path, errors):
-    d = load(path, errors)
-    if d is None:
-        return
-    rel = path.relative_to(ROOT)
-    missing = INCIDENT_KEYS - d.keys()
-    if missing:
-        errors.append(f"{rel}: missing keys {sorted(missing)}")
-    if d.get("id") != path.stem:
-        errors.append(f"{rel}: id {d.get('id')!r} does not match file name")
-    if d.get("severity") not in SEVERITIES:
-        errors.append(f"{rel}: severity {d.get('severity')!r} not in P0-P3/null")
-    if not isinstance(d.get("labels"), list):
-        errors.append(f"{rel}: labels must be a list")
-    for i, c in enumerate(d.get("comments") or []):
-        if COMMENT_KEYS - c.keys():
-            errors.append(f"{rel}: comment {i} missing {sorted(COMMENT_KEYS - c.keys())}")
+def main() -> int:
+    errors: list[str] = []
+    incident_schema = load_json(SCHEMAS_DIR / "incident.schema.json", errors)
+    deploys_schema = load_json(SCHEMAS_DIR / "deploys.schema.json", errors)
 
-
-def check_deploys(path, errors):
-    d = load(path, errors)
-    if d is None:
-        return
-    for i, dep in enumerate(d.get("deploys", [])):
-        if DEPLOY_KEYS - dep.keys():
-            errors.append(f"deploys/recent.json: deploy {i} missing {sorted(DEPLOY_KEYS - dep.keys())}")
-
-
-def main():
-    errors = []
     incidents = sorted((ROOT / "issues").glob("*.json"))
     for p in incidents:
-        check_incident(p, errors)
-    check_deploys(ROOT / "deploys" / "recent.json", errors)
+        data = load_json(p, errors)
+        if data is None or incident_schema is None:
+            continue
+        rel = str(p.relative_to(ROOT))
+        validate_against_schema(data, incident_schema, rel, errors)
+        if isinstance(data, dict) and data.get("id") != p.stem:
+            errors.append(f"{rel}: id {data.get('id')!r} does not match file name {p.stem!r}")
+
+    deploys_path = ROOT / "deploys" / "recent.json"
+    deploys_data = load_json(deploys_path, errors)
+    if deploys_data is not None and deploys_schema is not None:
+        validate_against_schema(deploys_data, deploys_schema, "deploys/recent.json", errors)
+
     for e in errors:
         print(e)
-    print(f"{len(incidents)} incidents checked, {len(errors)} problem(s)")
+    print(f"{len(incidents)} incidents checked against JSON Schemas, {len(errors)} problem(s)")
     return 1 if errors else 0
 
 

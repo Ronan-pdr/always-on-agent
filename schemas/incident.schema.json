@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ronan-pdr/always-on-agent/schemas/incident.schema.json",
+  "title": "Incident",
+  "description": "Schema for production incident JSON files in issues/*.json",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "status",
+    "severity",
+    "labels",
+    "assignee",
+    "opened_at",
+    "reporter",
+    "body",
+    "comments"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "status": { "type": "string", "enum": ["open", "closed", "resolved"] },
+    "severity": { "type": ["string", "null"], "enum": ["P0", "P1", "P2", "P3", null] },
+    "labels": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "assignee": { "type": ["string", "null"] },
+    "opened_at": { "type": "string", "minLength": 1 },
+    "reporter": { "type": "string", "minLength": 1 },
+    "body": { "type": "string" },
+    "comments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["author", "created_at", "body"],
+        "additionalProperties": false,
+        "properties": {
+          "author": { "type": "string", "minLength": 1 },
+          "created_at": { "type": "string", "minLength": 1 },
+          "body": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

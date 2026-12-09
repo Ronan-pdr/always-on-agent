@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ronan-pdr/always-on-agent/schemas/deploys.schema.json",
+  "title": "RecentDeploys",
+  "description": "Schema for deploys/recent.json",
+  "type": "object",
+  "required": ["deploys"],
+  "additionalProperties": false,
+  "properties": {
+    "deploys": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "service",
+          "version",
+          "deployed_at",
+          "deployed_by",
+          "commit",
+          "summary",
+          "files_changed",
+          "rollback_available",
+          "last_known_good"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "service": { "type": "string", "minLength": 1 },
+          "version": { "type": "string", "minLength": 1 },
+          "deployed_at": { "type": "string", "minLength": 1 },
+          "deployed_by": { "type": "string", "minLength": 1 },
+          "commit": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string" },
+          "files_changed": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "rollback_available": { "type": "boolean" },
+          "last_known_good": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}
