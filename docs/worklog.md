@@ -49,3 +49,6 @@ Append-only. One line (or short block) per change: date, who, what, why, link.
 
 ### War-room dashboard (Antigravity, #18)
 - Added `scripts/build_dashboard.py` (stdlib only) generating `site/index.html` (dark war-room theme, 5s GitHub API live polling, untriaged timer & flip animation, compliance matrix, deadline banner, keyboard shortcuts), `.github/workflows/pages.yml`, and README link.
+
+### Live incident injector (Antigravity, #26)
+- Added `scripts/inject_incident.py` (`p0-eu-outage`, `contract-change`, `p2-noise`), `scripts/scenarios/demo-initech-crm.md`, and `tests/expected/demo-scenarios.json`. All demo artifacts carry `DEMO-`/`demo-` prefixes and `demo` label.
