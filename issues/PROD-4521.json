@@ -9,7 +9,8 @@
     "deploy-regression",
     "customer-impact",
     "runbook:payment-service-degraded",
-    "related:PROD-4487"
+    "related:PROD-4487",
+    "stale"
   ],
   "assignee": "tom.bryce@bts-synthetic.example",
   "opened_at": "2026-05-19T14:18:23Z",
@@ -18,8 +19,8 @@
   "comments": [
     {
       "author": "ops-agent",
-      "created_at": "2026-12-09T14:30:00Z",
-      "body": "**Triage (ops-agent) — P0, confidence HIGH**\n\n**Why P0:** checkout (revenue path) broken in two regions (us-east-1, eu-west-2), error rate +340%, p99 800ms → 8.2s, ~2,400 active checkouts affected. Runbook severity guide: all customers affected → P0.\n\n**Root cause:** deploy regression in `payment-service v4.8.2` (\"Add guest checkout support\", commit 9f4a1c8, by tom.bryce).\n- Deployed 14:04:11Z. Incident opened 14:18:23Z and says the spike began \"over the last 14 minutes\" → symptoms started ~14:04Z, i.e. **within seconds of the deploy**.\n- The deploy changed `PaymentService.java` and `PaymentController.java` — exactly the two frames in the stack trace.\n- The trace points at `PaymentService.java:142`: runbook check #4 — known bug where `customer.savedPaymentMethod` is null for guest-checkout customers.\n\n**Immediate mitigation:** roll back `payment-service` to **v4.8.1** (rollback available). Page **#payments-oncall** now.\n**Permanent fix:** null check at `PaymentService.java:142`, falling back to the request's `paymentMethodToken`; add a guest-checkout test before redeploying.\n**Also check:** PROD-4487 (Acme) is very likely the same bug, exposed by the `guest-checkout` feature flag — see that ticket. Runbook checks #2 (Stripe status) and #3 (DB pool) are not needed unless the rollback does not restore p99 < 2s."
+      "created_at": "2026-12-09T13:43:18Z",
+      "body": "**Opened 203 days ago — confirm it is still active before acting.**\n\n**Triage (ops-agent) — P0, confidence HIGH**\n\n**Why P0:** checkout (revenue path) broken in two regions (us-east-1, eu-west-2), error rate +340%, p99 800ms → 8.2s, ~2,400 active checkouts affected. Runbook severity guide: all customers affected → P0.\n\n**Root cause:** deploy regression in `payment-service v4.8.2` (\"Add guest checkout support\", commit 9f4a1c8, by tom.bryce).\n- Deployed 14:04:11Z. Incident opened 14:18:23Z and says the spike began \"over the last 14 minutes\" → symptoms started ~14:04Z, i.e. **within seconds of the deploy**.\n- The deploy changed `PaymentService.java` and `PaymentController.java` — exactly the two frames in the stack trace.\n- The trace points at `PaymentService.java:142`: runbook check #4 — known bug where `customer.savedPaymentMethod` is null for guest-checkout customers.\n\n**Immediate mitigation:** roll back `payment-service` to **v4.8.1** (rollback available). Page **#payments-oncall** now.\n**Permanent fix:** null check at `PaymentService.java:142`, falling back to the request's `paymentMethodToken`; add a guest-checkout test before redeploying.\n**Also check:** PROD-4487 (Acme) is very likely the same bug, exposed by the `guest-checkout` feature flag — see that ticket. Runbook checks #2 (Stripe status) and #3 (DB pool) are not needed unless the rollback does not restore p99 < 2s.\n\n**Open questions**\n1. **Is it still active?** Opened 203 days ago with no update since. Check current p99 on `/checkout` and the running `payment-service` version before paging anyone.\n2. **Is it really \"all customers\"?** P0 rests on the runbook rule \"all customers affected\", but the ticket only shows 2 regions (us-east-1, eu-west-2) and ~2,400 checkouts. PROD-4487 (05-20) says \"Other customers do not appear affected\", which suggests v4.8.2 was rolled back, or that guest checkout was behind a flag on 05-19. Check: `payment-service` version and the `guest-checkout` flag state on 05-19 between 14:04Z and 14:18Z. If only one cohort was hit, this is a P1.\n3. **The number 2,400 appears in both tickets** (\"~2,400 active checkouts\" here, \"Acme Corp (2,400 seats)\" in PROD-4487). Coincidence or same population? Check checkout errors grouped by tenant for 05-19 14:04–14:18Z.\n<!-- ops-agent:finding=PROD-4521/payment-service@v4.8.2 -->"
     }
   ]
 }

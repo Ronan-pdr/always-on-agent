@@ -7,7 +7,8 @@
     "P2",
     "auth",
     "intermittent",
-    "runbook:auth-502-windows"
+    "runbook:auth-502-windows",
+    "stale"
   ],
   "assignee": "maya.singh@bts-synthetic.example",
   "opened_at": "2026-05-12T22:14:55Z",
@@ -16,8 +17,8 @@
   "comments": [
     {
       "author": "ops-agent",
-      "created_at": "2026-12-09T14:30:00Z",
-      "body": "**Triage (ops-agent) — P2, confidence MEDIUM (runbook match, not yet confirmed)**\n\n**Why P2:** login degraded intermittently (3 windows of 25–35s in 24h), self-resolving, no data loss.\n\n**Suspected root cause:** matches runbook `auth-502-windows` exactly (502 bursts on `POST /auth/login`, no related deploy, upstream timeouts in LB logs) → `auth-service` → `users-db` connection pool exhaustion during the slow bcrypt check (95% of cases per runbook).\n\n**Deploy correlation:** none. `auth-service v6.0.0` (Redis session storage) was deployed 2026-05-14 — **2 days after** this incident was opened, so it cannot be the cause. Note: v6.0.0 has **no rollback available**; if the 502s continued after 05-14, re-verify since the session path changed.\n\n**Confirm first:** on an auth-service pod, `curl localhost:9090/metrics | grep db_pool` — `db_pool_idle` = 0 during a 502 window confirms it.\n**Short-term fix:** raise `DB_POOL_SIZE` in `auth-service/config/prod.yaml` from 30 to 60 and redeploy.\n**Long-term fix:** move to argon2id (tracked in PROD-4221).\n**Do NOT:** scale up auth-service pods (more pods drain the same DB faster) or increase the load-balancer timeout (hides the symptom)."
+      "created_at": "2026-12-09T13:43:18Z",
+      "body": "**Opened 210 days ago — confirm it is still active before acting.**\n\n**Triage (ops-agent) — P2, confidence MEDIUM (runbook match, not yet confirmed)**\n\n**Why P2:** login degraded intermittently (3 windows of 25–35s in 24h), self-resolving, no data loss.\n\n**Suspected root cause:** matches runbook `auth-502-windows` exactly (502 bursts on `POST /auth/login`, no related deploy, upstream timeouts in LB logs) → `auth-service` → `users-db` connection pool exhaustion during the slow bcrypt check (95% of cases per runbook).\n\n**Deploy correlation:** none. `auth-service v6.0.0` (Redis session storage) was deployed 2026-05-14 — **2 days after** this incident was opened, so it cannot be the cause. Note: v6.0.0 has **no rollback available**; if the 502s continued after 05-14, re-verify since the session path changed.\n\n**Confirm first:** on an auth-service pod, `curl localhost:9090/metrics | grep db_pool` — `db_pool_idle` = 0 during a 502 window confirms it.\n**Short-term fix:** raise `DB_POOL_SIZE` in `auth-service/config/prod.yaml` from 30 to 60 and redeploy.\n**Long-term fix:** move to argon2id (tracked in PROD-4221).\n**Do NOT:** scale up auth-service pods (more pods drain the same DB faster) or increase the load-balancer timeout (hides the symptom).\n**⚠ The fix has no way back:** the short-term fix redeploys `auth-service`, currently `v6.0.0` with `rollback_available: false` (last known good v5.9.7). Ship `DB_POOL_SIZE` as a config-only change, with a written backout plan, during a low-traffic window.\n\n**Open questions**\n1. **Is it still active?** Opened 210 days ago. Check synthetic monitoring for 502 windows in the last 7 days.\n2. **Pool exhaustion is not confirmed yet:** nobody has read `db_pool_idle` during a window. Do that before redeploying.\n3. **Did the 502s change after 2026-05-14?** `auth-service v6.0.0` moved sessions to Redis 2 days after this ticket. Compare the pattern before and after 05-14: a new pattern means a new incident, not this one.\n<!-- ops-agent:finding=PROD-4498/none -->"
     }
   ]
 }

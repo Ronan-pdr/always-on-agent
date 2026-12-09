@@ -25,5 +25,32 @@
     "Subprocessors": "violation",
     "Breach notification": "violation",
     "Governing law": "legal"
+  },
+  "_doc": "Golden verdicts per vendor x rule (matrix label prefix). _accepted lists extra accepted verdicts where the policy is ambiguous. _deadlines: what scripts/contract_deadlines.py must compute.",
+  "_accepted": {
+    "Acme Data Platform": {
+      "Governing law": [
+        "legal"
+      ]
+    },
+    "Sirius Storage": {
+      "Governing law": [
+        "violation"
+      ]
+    }
+  },
+  "_deadlines": {
+    "globex-messaging": {
+      "kind": "expiry",
+      "date": "2027-01-15"
+    },
+    "acme-data-platform": {
+      "kind": "non-renewal notice",
+      "date": "2028-05-04"
+    },
+    "sirius-storage": {
+      "kind": "non-renewal notice",
+      "date": "2029-11-12"
+    }
   }
 }

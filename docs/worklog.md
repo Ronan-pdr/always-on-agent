@@ -72,6 +72,14 @@ Append-only. One line (or short block) per change: date, who, what, why, link.
 - Added `demo/film/`: a 2:00 French pre-sales film (9 scenes, voice-over, subtitles, synthesized soundtrack) built from repo data plus real GitHub screenshots. Rebuild with `demo/film/make.sh` (macOS say/afconvert/swift, Node, Chrome; no downloads). The MP4 is built locally and not committed (~100 MB). Interactive version: https://claude.ai/artifact/3NwzeseMz414Db9f3UrubY.
 - Voice is macOS "Thomas" for now; `VOICE_DIR=… ./make.sh` swaps in ElevenLabs or human clips. Serves as the backup video for #17.
 
+- Branch protection on `main`: PR required, `data` check required, enforced for admins, linear history.
+
+## 2026-12-09 (Claude Code session, on behalf of Antoine Rio), branch `feat/rigor-evals-deadlines`
+- Review of v1 found rigor gaps the data alone could not show: comment timestamps (14:30Z) later than the commit that wrote them (13:27Z), 7-month-old incidents triaged as live, no doubt recorded (PROD-4521 "all customers" vs PROD-4487 "other customers not affected"), fix for PROD-4498 redeploys a service with no rollback, Globex expiry (2027-01-15) missing, California law marked compliant although the policy names only "US Delaware, or similar".
+- `CLAUDE.md`: rules for untrusted input (prompt injection), real clock + `stale`, **Open questions**, blast radius of the fix, tools for facts, humour only in report TL;DRs.
+- Routines: injection check, bot-author owner rule, finding/key markers for dedupe (title wording drifts, keys do not), deadlines step, issues for Watch and deadline alerts, eval score in reports.
+- `scripts/contract_deadlines.py` (#21) → `reports/deadlines.json`. `scripts/eval.py` + `tests/expected/` + `docs/evals.md` (#13). Prompt-injection canary `tests/fixtures/PROD-4599.json`. CI runs the eval.
+- Re-applied the v2 routines locally: incident comments re-dated, `stale` labels, open questions; both reports updated. Eval: v1 57/57 + 16 rigor warnings → v2 57/57, `--strict` green. No GitHub issue opened (work stays on the branch): the 3 to open are listed in the compliance report.
 ### 2026-12-09 — Demo film published in the repo (Claude Code session)
 - User rule: nothing may live only on a laptop. Committed the built deliverables to `demo/film/dist/`: MP4 (47 MB), standalone HTML film, French SRT subtitles, soundtrack, per-scene voice-over clips, contact sheet. Frames (3,000 JPEGs) are not stored; `make.sh` regenerates them.
 - Root README links the film.
